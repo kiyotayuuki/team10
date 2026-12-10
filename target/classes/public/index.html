@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101812">
+  <title>まちフェス運営ダッシュボード</title>
+  <style>
+    :root{font-family:Inter,"Noto Sans JP",system-ui,-apple-system,sans-serif;color:#20233a;background:#f6f7fb;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}
+    .layout{display:grid;grid-template-columns:238px minmax(0,1fr);min-height:100vh}
+    aside{background:#20233a;color:#c7c9d8;padding:26px 16px;display:flex;flex-direction:column;gap:28px}
+    .brand{display:flex;align-items:center;gap:11px;color:white;font-weight:750;font-size:17px;padding:0 10px}
+    .brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#7062e9;color:white;font-size:19px}
+    .nav-label{font-size:10px;font-weight:700;letter-spacing:.13em;color:#888ba5;padding:0 12px;margin:6px 0}
+    nav{display:grid;gap:5px}.nav-button{display:flex;align-items:center;gap:12px;padding:12px;border:0;border-radius:9px;color:#c7c9d8;background:transparent;text-align:left}
+    .nav-button.active,.nav-button:hover{background:#343750;color:white}.nav-icon{width:20px;text-align:center}
+    .venue-card{margin-top:auto;border:1px solid #3b3e57;background:#292c43;border-radius:12px;padding:14px;font-size:12px}
+    .venue-card strong{display:block;color:white;margin-bottom:7px}.venue-state{color:#7ee0b3}.venue-state:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#56d39a;margin-right:7px}
+    main{min-width:0;padding:28px clamp(18px,4vw,48px) 48px}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+    .eyebrow{font-size:12px;color:#8a8ca1;margin-bottom:6px}.topbar h1{font-size:23px;margin:0;letter-spacing:-.03em}.top-actions{display:flex;align-items:center;gap:14px}
+    .live-pill{background:#e5f7ef;color:#22875c;font-weight:700;font-size:12px;padding:8px 11px;border-radius:20px}
+    .avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e8e5ff;color:#6658d9;font-weight:700}
+    .view{display:none}.view.active{display:block}.welcome{display:flex;justify-content:space-between;align-items:end;margin:0 0 20px}
+    h2{font-size:19px;margin:0 0 5px}.muted{color:#888a9b;font-size:13px}.date{font-size:12px;color:#85879a}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+    .card{background:white;border:1px solid #ededf3;border-radius:13px;padding:18px;box-shadow:0 3px 12px #292d4807}
+    .stat-label{color:#85879a;font-size:12px}.stat-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+    .stat-value{font-size:27px;font-weight:750;letter-spacing:-.04em}.stat-icon{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#f0eeff;color:#6759df;font-size:18px}
+    .positive{color:#239267;font-size:11px;margin-top:6px}.grid-two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.9fr);gap:16px}
+    .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.card-head h3{margin:0;font-size:14px}
+    .text-button{border:0;background:transparent;color:#6658df;font-size:12px;font-weight:700}
+    .map{height:245px;border-radius:10px;position:relative;overflow:hidden;background-color:#f1f5ee;background-image:linear-gradient(32deg,transparent 46%,#dce8d8 47%,#dce8d8 53%,transparent 54%),linear-gradient(145deg,transparent 43%,#e0e9dd 44%,#e0e9dd 48%,transparent 49%),linear-gradient(90deg,transparent 49%,#e4e9e2 50%,#e4e9e2 52%,transparent 53%);background-size:100% 100%}
+    .map:after{content:"";position:absolute;inset:50% 0 auto;height:9px;background:#fff;transform:rotate(-13deg);box-shadow:0 0 0 1px #e9ece8}
+    .map-dot{position:absolute;z-index:1;transform:translate(-50%,-50%);border:0;border-radius:20px;background:#fff;box-shadow:0 2px 9px #20233a22;padding:7px 9px;font-size:11px;white-space:nowrap}
+    .map-dot.open{color:#188655}.map-dot.busy{color:#bc7a15}.map-dot.closed{color:#85879a}
+    .map-legend{display:flex;gap:15px;margin-top:12px;font-size:11px;color:#85879a}.legend-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#42bf83}
+    .legend-dot.busy{background:#f0b547}.legend-dot.closed{background:#b3b5c3}
+    .activity{display:grid;gap:17px}.activity-item{display:flex;gap:11px;align-items:flex-start;font-size:12px}
+    .activity-mark{width:30px;height:30px;border-radius:9px;background:#edf9f3;color:#249266;display:grid;place-items:center;flex:none}
+    .activity-item strong{display:block;font-weight:650;margin-bottom:4px}.activity-item small{color:#999bad}
+    .table-wrap{overflow:auto;background:white;border:1px solid #ededf3;border-radius:12px}
+    table{width:100%;border-collapse:collapse;min-width:550px}th,td{text-align:left;padding:14px 16px;border-bottom:1px solid #f0f0f5;font-size:12px}
+    th{color:#888a9b;font-weight:600;background:#fbfbfd}tr:last-child td{border-bottom:0}
+    .status{display:inline-flex;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:700;background:#e8f7ef;color:#25865d}
+    .status.wait{background:#fff5e3;color:#b5791c}.status.off{background:#f0f0f4;color:#85879a}
+    .primary,.secondary,.small-button{border:0;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:700}
+    .primary{background:#685add;color:white}.primary:hover{background:#5548c7}.secondary{background:#f0eeff;color:#6053cf}
+    .small-button{background:#f0eeff;color:#6053cf;padding:7px 10px}.small-button:disabled{background:#f1f2f5;color:#999}
+    .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:15px}.toolbar input,.toolbar select,.form-field input,.form-field select{border:1px solid #e6e6ef;background:white;border-radius:8px;padding:10px 11px;outline:none}
+    .toolbar input{flex:1;max-width:320px}.toolbar input:focus,.form-field input:focus,.form-field select:focus{border-color:#8a80e5}
+    .vendor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.vendor-card{background:white;border:1px solid #ededf3;border-radius:12px;padding:16px}
+    .vendor-card h3{font-size:14px;margin:0 0 6px}.vendor-meta{font-size:11px;color:#888a9b;line-height:1.9}.vendor-card .card-head{margin-bottom:10px}
+    .vendor-bottom{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f0f0f5;padding-top:12px;margin-top:12px}
+    .task-list{display:grid;gap:10px}.task-row{display:flex;align-items:center;gap:12px;background:white;border:1px solid #ededf3;border-radius:10px;padding:15px}
+    .task-row input{accent-color:#685add;width:17px;height:17px}.task-copy{flex:1;font-size:13px}.task-copy.done{text-decoration:line-through;color:#999}.task-team{font-size:11px;color:#8a8c9b}
+    .modal-backdrop{position:fixed;inset:0;background:#17192e66;display:none;place-items:center;padding:18px;z-index:5}.modal-backdrop.show{display:grid}
+    .modal{width:min(440px,100%);background:white;border-radius:15px;padding:22px;box-shadow:0 18px 60px #17192e33}.modal h2{margin-bottom:17px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-field{display:grid;gap:6px;font-size:11px;color:#737589}.form-field.full{grid-column:1/-1}
+    .form-field input,.form-field select{width:100%;color:#25273a}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+    .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#292c43;color:white;padding:11px 16px;border-radius:9px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}.toast.show{opacity:1}
+    .empty{color:#888a9b;font-size:13px;padding:20px;text-align:center}.offline{color:#bd6b1d}
+    :root{color-scheme:dark;--bg:#101812;--surface:#19231c;--raised:#202c23;--text:#f3f5ef;--muted:#9aa79b;--green:#b7f36b;--green-dark:#23351b;--line:#2b382d;color:var(--text);background:var(--bg)}
+    body{background:radial-gradient(ellipse at 85% 0%,rgb(91 127 54 / 16%),transparent 34rem),var(--bg);color:var(--text)}
+    aside{background:#101812;color:#c3cdc2;border-right:1px solid var(--line)}
+    .brand-mark{background:var(--green);color:var(--bg)}
+    .nav-label,.eyebrow,.muted,.date,.stat-label,.vendor-meta,.task-team{color:var(--muted)}
+    .nav-button{color:#c3cdc2}.nav-button.active,.nav-button:hover{background:var(--raised);color:var(--green)}
+    .venue-card{border-color:var(--line);background:var(--surface)}.venue-card strong{color:var(--text)}.venue-state{color:var(--green)}
+    .venue-state:before{background:var(--green)}
+    .live-pill{background:var(--green-dark);color:var(--green)}
+    .avatar{background:var(--green-dark);color:var(--green)}
+    .card,.table-wrap,.vendor-card,.task-row{border-color:var(--line);background:var(--surface);color:var(--text);box-shadow:none}
+    .stat-icon,.activity-mark{background:var(--raised);color:var(--green)}
+    .positive,.text-button{color:var(--green)}
+    .map{background-color:#17221a;background-image:linear-gradient(32deg,transparent 46%,#263528 47%,#263528 53%,transparent 54%),linear-gradient(145deg,transparent 43%,#29382b 44%,#29382b 48%,transparent 49%),linear-gradient(90deg,transparent 49%,#243126 50%,#243126 52%,transparent 53%)}
+    .map:after{background:#465348;box-shadow:0 0 0 1px #344237}
+    .map-dot{background:var(--surface);box-shadow:0 2px 9px #0008;color:var(--text)}
+    .map-dot.open,.legend-dot{color:var(--green)}.legend-dot{background:var(--green)}
+    .map-dot.busy{color:#f3c66e}.map-dot.closed{color:var(--muted)}
+    .legend-dot.busy{background:#e8b957}.legend-dot.closed{background:#657267}
+    .activity-item small{color:var(--muted)}
+    th,td{border-bottom-color:var(--line)}th{background:#202c23;color:var(--muted)}
+    .status{background:var(--green-dark);color:var(--green)}.status.wait{background:#3a301b;color:#f3c66e}.status.off{background:#29332b;color:#a6b0a7}
+    .primary{background:var(--green);color:#101812}.primary:hover{background:#c9fa8d}
+    .secondary,.small-button{background:var(--green-dark);color:var(--green)}
+    .small-button:disabled{background:#29332b;color:#8b968c}
+    .toolbar input,.toolbar select,.form-field input,.form-field select{border-color:var(--line);background:var(--surface);color:var(--text)}
+    .toolbar input:focus,.form-field input:focus,.form-field select:focus{border-color:var(--green)}
+    .form-field{color:var(--muted)}.form-field input,.form-field select{color:var(--text)}
+    .vendor-bottom{border-top-color:var(--line)}
+    .modal-backdrop{background:#080d09c9}.modal{border:1px solid var(--line);background:var(--surface);color:var(--text);box-shadow:0 18px 60px #0008}
+    .toast{background:var(--raised);color:var(--text);border:1px solid var(--line)}
+    .empty{color:var(--muted)}.offline{color:#f3c66e}
+    @media(max-width:980px){.stats{grid-template-columns:repeat(2,1fr)}.vendor-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:700px){.layout{grid-template-columns:1fr}aside{padding:12px;gap:12px}.brand{padding:0 5px}.nav-label,.venue-card{display:none}nav{display:flex;overflow:auto}.nav-button{white-space:nowrap;padding:9px 10px;font-size:12px}.nav-icon{width:auto}main{padding:20px 14px 36px}.topbar{margin-bottom:21px}.topbar h1{font-size:18px}.live-pill{font-size:10px}.grid-two{grid-template-columns:1fr}.vendor-grid{grid-template-columns:1fr}.welcome{align-items:flex-start;gap:10px;flex-direction:column}.date{display:none}}
+    @media(max-width:430px){.stats{gap:9px}.card{padding:14px}.stat-value{font-size:23px}.stat-icon{width:32px;height:32px}.top-actions{gap:8px}}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand"><span class="brand-mark">祭</span> まちフェス運営</div>
+    <div><div class="nav-label">WORKSPACE</div>
+      <nav>
+        <button class="nav-button active" data-view="dashboard"><span class="nav-icon">▦</span>ダッシュボード</button>
+        <button class="nav-button" data-view="visitors"><span class="nav-icon">♙</span>来場者・入場</button>
+        <button class="nav-button" data-view="vendors"><span class="nav-icon">⌂</span>模擬店</button>
+        <button class="nav-button" data-view="tasks"><span class="nav-icon">☑</span>スタッフタスク</button>
+      </nav>
+    </div>
+    <div class="venue-card"><strong>第12回 まちフェス</strong><span class="venue-state">イベント開催中</span></div>
+  </aside>
+  <main>
+    <header class="topbar"><div><div class="eyebrow">EVENT OPERATIONS</div><h1 id="page-title">ダッシュボード</h1></div>
+      <div class="top-actions"><span class="live-pill" id="connection">● LIVE 更新中</span><div class="avatar">運</div></div>
+    </header>
+    <section class="view active" id="dashboard">
+      <div class="welcome"><div><h2>イベントの状況</h2><div class="muted">会場の今をリアルタイムで確認できます</div></div><div class="date">第12回 まちフェス ・ 本日開催</div></div>
+      <div class="stats">
+        <article class="card"><div class="stat-label">来場者</div><div class="stat-row"><div><div class="stat-value" id="stat-visitors">—</div><div class="positive">入場済み / 発行チケット</div></div><div class="stat-icon">♙</div></div></article>
+        <article class="card"><div class="stat-label">営業中の模擬店</div><div class="stat-row"><div><div class="stat-value" id="stat-vendors">—</div><div class="positive">出店状況をリアルタイム更新</div></div><div class="stat-icon">⌂</div></div></article>
+        <article class="card"><div class="stat-label">平均待ち時間</div><div class="stat-row"><div><div class="stat-value" id="stat-wait">—</div><div class="positive">分 ・ 会場全体</div></div><div class="stat-icon">◷</div></div></article>
+        <article class="card"><div class="stat-label">未完了タスク</div><div class="stat-row"><div><div class="stat-value" id="stat-tasks">—</div><div class="positive">スタッフの対応事項</div></div><div class="stat-icon">✓</div></div></article>
+      </div>
+      <div class="grid-two">
+        <article class="card"><div class="card-head"><h3>デジタル会場マップ</h3><button class="text-button" data-go="vendors">営業状況を見る →</button></div><div class="map" id="map"></div>
+          <div class="map-legend"><span><i class="legend-dot"></i>営業中</span><span><i class="legend-dot busy"></i>準備中</span><span><i class="legend-dot closed"></i>休業</span></div>
+        </article>
+        <article class="card"><div class="card-head"><h3>運営状況</h3><span class="muted">最新</span></div><div class="activity" id="activity"></div></article>
+      </div>
+    </section>
+    <section class="view" id="visitors">
+      <div class="welcome"><div><h2>来場者・スマート入場</h2><div class="muted">チケット発行と入場ステータスを管理します</div></div><button class="primary" id="new-visitor">＋ アカウント・チケット発行</button></div>
+      <div class="card" style="margin-bottom:15px"><div class="card-head"><h3>スマート自動入場</h3><span class="status">受付待ちゼロを目指す</span></div><div class="muted">来場者を選んで「入場処理」を押すと、チケット照合と入場記録を即時に行います。チケットは発行時にこの端末にも保存され、オフラインでも表示できます。</div></div>
+      <div class="toolbar"><input id="visitor-search" placeholder="名前・チケット番号で検索"><span class="muted" id="ticket-cache"></span></div>
+      <div class="table-wrap"><table><thead><tr><th>来場者</th><th>メールアドレス</th><th>チケット</th><th>ステータス</th><th>アクション</th></tr></thead><tbody id="visitor-rows"></tbody></table></div>
+    </section>
+    <section class="view" id="vendors">
+      <div class="welcome"><div><h2>模擬店・営業状況</h2><div class="muted">出店情報、メニューカテゴリー、待ち時間を更新します</div></div><button class="primary" id="new-vendor">＋ 模擬店を登録</button></div>
+      <div class="toolbar"><select id="vendor-filter"><option value="">すべてのカテゴリー</option><option>フード</option><option>ドリンク</option><option>スイーツ</option><option>グッズ</option></select><span class="muted">情報は約2秒ごとに更新</span></div>
+      <div class="vendor-grid" id="vendor-grid"></div>
+    </section>
+    <section class="view" id="tasks">
+      <div class="welcome"><div><h2>スタッフタスク</h2><div class="muted">担当チームの運営業務を確認できます</div></div></div>
+      <div class="task-list" id="task-list"></div>
+    </section>
+  </main>
+</div>
+<div class="modal-backdrop" id="visitor-modal"><form class="modal" id="visitor-form"><h2>アカウント・チケット発行</h2><div class="form-grid">
+  <label class="form-field full">来場者名<input name="name" required maxlength="80" placeholder="例：山田 花子"></label>
+  <label class="form-field full">メールアドレス<input name="email" type="email" required maxlength="160" placeholder="hanako@example.com"></label>
+  </div>  <div class="modal-actions"><button type="button" class="secondary cancel">キャンセル</button><button class="primary">発行する</button></div></form></div>
+<div class="modal-backdrop" id="vendor-modal"><form class="modal" id="vendor-form"><h2 id="vendor-modal-title">模擬店を登録</h2><input type="hidden" name="id"><div class="form-grid">
+  <label class="form-field full">店舗名<input name="name" required maxlength="80" placeholder="例：たこ焼き本舗"></label>
+  <label class="form-field">カテゴリー<select name="category" required><option value="">選択してください</option><option>フード</option><option>ドリンク</option><option>スイーツ</option><option>グッズ</option></select></label>
+  <label class="form-field">営業状況<select name="status"><option>営業中</option><option>準備中</option><option>休業</option></select></label>
+  <label class="form-field full">販売メニュー<input name="menu" required maxlength="160" placeholder="例：たこ焼き / 焼きそば"></label>
+  <label class="form-field">待ち時間（分）<input name="waitMinutes" type="number" min="0" max="180" required value="0"></label>
+  <label class="form-field">マップ位置（横・%）<input name="x" type="number" min="0" max="100" required value="50"></label>
+  <label class="form-field">マップ位置（縦・%）<input name="y" type="number" min="0" max="100" required value="50"></label>
+  </div><div class="modal-actions"><button type="button" class="secondary cancel">キャンセル</button><button class="primary">保存する</button></div></form></div>
+<div class="modal-backdrop" id="ticket-modal"><section class="modal" aria-labelledby="ticket-title"><h2 id="ticket-title">来場チケット</h2><div class="muted" id="ticket-owner"></div><div style="font-size:26px;font-weight:800;letter-spacing:.08em;text-align:center;padding:28px 8px" id="ticket-number"></div><div class="muted">この画面は端末に保存されています。受付でチケット番号をご提示ください。</div><div class="modal-actions"><button type="button" class="primary cancel">閉じる</button></div></section></div>
+<div class="toast" id="toast"></div>
+<script>
+  const $ = (selector, root=document) => root.querySelector(selector);
+  const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  let state = {visitors:[],vendors:[],tasks:[]};
+  let toastTimer;
+  const cachedTickets = () => { try { return JSON.parse(localStorage.getItem("eventTickets") || "{}"); } catch { return {}; } };
+  function cacheTicket(visitor){try{const tickets=cachedTickets();tickets[visitor.id]={name:visitor.name,ticket:visitor.ticket};localStorage.setItem("eventTickets",JSON.stringify(tickets));}catch{showToast("端末へのチケット保存に失敗しました");}}
+  async function api(path, options={}) {
+    const response = await fetch(path,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+    const data = await response.json();
+    if(!response.ok) throw new Error(data.error || "処理に失敗しました");
+    return data;
+  }
+  function showToast(message){const toast=$("#toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2600);}
+  function showModal(id){$("#"+id).classList.add("show");}
+  function closeModal(modal){modal.classList.remove("show");}
+  function render(){
+    const entered=state.visitors.filter(visitor=>visitor.status==="入場済み").length;
+    const open=state.vendors.filter(vendor=>vendor.status==="営業中");
+    $("#stat-visitors").textContent=`${entered} / ${state.visitors.length}`;
+    $("#stat-vendors").textContent=`${open.length} / ${state.vendors.length}`;
+    $("#stat-wait").textContent=open.length?Math.round(open.reduce((sum,v)=>sum+Number(v.waitMinutes),0)/open.length):"0";
+    $("#stat-tasks").textContent=state.tasks.filter(task=>!task.done).length;
+    renderMap();renderVisitors();renderVendors();renderTasks();renderActivity();
+    $("#ticket-cache").textContent=`この端末に保存済み：${Object.keys(cachedTickets()).length} 枚`;
+  }
+  function renderMap(){
+    const map=$("#map");map.innerHTML="";
+    state.vendors.forEach(vendor=>{const dot=document.createElement("button");dot.className=`map-dot ${vendor.status==="営業中"?(vendor.waitMinutes>=8?"busy":"open"):vendor.status==="準備中"?"busy":"closed"}`;
+      dot.style.left=`${vendor.x}%`;dot.style.top=`${vendor.y}%`;dot.textContent=vendor.name;dot.title=`${vendor.status} ・ 待ち ${vendor.waitMinutes} 分`;dot.addEventListener("click",()=>showToast(`${vendor.name}：${vendor.status} / 待ち ${vendor.waitMinutes} 分`));map.append(dot);});
+  }
+  function renderVisitors(){
+    const query=$("#visitor-search").value.trim().toLowerCase();
+    const rows=state.visitors.filter(visitor=>`${visitor.name} ${visitor.email} ${visitor.ticket}`.toLowerCase().includes(query));
+    $("#visitor-rows").innerHTML=rows.length?rows.map(visitor=>`<tr><td><strong>${escapeHtml(visitor.name)}</strong></td><td>${escapeHtml(visitor.email)}</td><td><strong>${escapeHtml(visitor.ticket)}</strong></td><td><span class="status ${visitor.status==="入場済み"?"":"wait"}">${escapeHtml(visitor.status)}</span></td><td><button class="small-button ticket-button" data-id="${escapeHtml(visitor.id)}">チケット表示</button> <button class="small-button enter-button" data-id="${escapeHtml(visitor.id)}" ${visitor.status==="入場済み"?"disabled":""}>${visitor.status==="入場済み"?"入場済み":"入場処理"}</button></td></tr>`).join(""):`<tr><td class="empty" colspan="5">該当する来場者はいません</td></tr>`;
+    document.querySelectorAll(".enter-button").forEach(button=>button.addEventListener("click",async()=>{button.disabled=true;try{await api(`/api/entry/${encodeURIComponent(button.dataset.id)}`,{method:"POST"});await refresh();showToast("入場を記録しました");}catch(error){showToast(error.message);button.disabled=false;}}));
+    document.querySelectorAll(".ticket-button").forEach(button=>button.addEventListener("click",()=>{const ticket=cachedTickets()[button.dataset.id];if(!ticket){showToast("この端末にチケットが保存されていません");return;}$("#ticket-owner").textContent=ticket.name;$("#ticket-number").textContent=ticket.ticket;showModal("ticket-modal");}));
+  }
+  function renderVendors(){
+    const filter=$("#vendor-filter").value;
+    const vendors=state.vendors.filter(vendor=>!filter||vendor.category===filter);
+    $("#vendor-grid").innerHTML=vendors.length?vendors.map(vendor=>`<article class="vendor-card"><div class="card-head"><div><h3>${escapeHtml(vendor.name)}</h3><span class="status ${vendor.status==="営業中"?"":vendor.status==="準備中"?"wait":"off"}">${escapeHtml(vendor.status)}</span></div><button class="small-button edit-vendor" data-id="${escapeHtml(vendor.id)}">編集</button></div><div class="vendor-meta">カテゴリー：${escapeHtml(vendor.category)}<br>メニュー：${escapeHtml(vendor.menu)}<br>待ち時間：${vendor.waitMinutes} 分</div><div class="vendor-bottom"><span class="muted">会場マップに表示中</span><strong style="font-size:12px">${vendor.status==="営業中"?`約 ${vendor.waitMinutes} 分`:""}</strong></div></article>`).join(""):`<div class="card empty">模擬店がありません</div>`;
+    document.querySelectorAll(".edit-vendor").forEach(button=>button.addEventListener("click",()=>editVendor(button.dataset.id)));
+  }
+  function renderTasks(){ $("#task-list").innerHTML=state.tasks.map(task=>`<label class="task-row"><input type="checkbox" data-id="${escapeHtml(task.id)}" ${task.done?"checked":""}><span class="task-copy ${task.done?"done":""}">${escapeHtml(task.title)}</span><span class="task-team">${escapeHtml(task.team)}</span></label>`).join("")||'<div class="card empty">タスクはありません</div>';
+    document.querySelectorAll("#task-list input").forEach(input=>input.addEventListener("change",async()=>{try{await api(`/api/tasks/${encodeURIComponent(input.dataset.id)}`,{method:"POST"});await refresh();}catch(error){showToast(error.message);}}));
+  }
+  function renderActivity(){
+    const items=[...state.visitors.slice(-2).reverse().map(v=>({icon:"♙",title:`${v.name} さんのチケット`,sub:`${v.status} ・ ${v.ticket}`})),...state.vendors.slice(0,2).map(v=>({icon:"⌂",title:`${v.name} の営業状況`,sub:`${v.status} ・ 待ち ${v.waitMinutes} 分`}))].slice(0,4);
+    $("#activity").innerHTML=items.map(item=>`<div class="activity-item"><span class="activity-mark">${item.icon}</span><div><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.sub)}</small></div></div>`).join("")||'<div class="empty">更新情報はありません</div>';
+  }
+  async function refresh(){
+    try{state=await api("/api/state");state.visitors.forEach(cacheTicket);$("#connection").textContent="● LIVE 更新中";$("#connection").classList.remove("offline");render();}
+    catch{$("#connection").textContent="● オフライン";$("#connection").classList.add("offline");}
+  }
+  function editVendor(id){
+    const vendor=state.vendors.find(item=>item.id===id);if(!vendor)return;
+    const form=$("#vendor-form");form.elements.id.value=vendor.id;
+    for(const key of ["name","category","status","menu","waitMinutes","x","y"])form.elements[key].value=vendor[key];
+    $("#vendor-modal-title").textContent="模擬店を編集";showModal("vendor-modal");
+  }
+  document.querySelectorAll(".nav-button").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".nav-button").forEach(item=>item.classList.toggle("active",item===button));document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view.id===button.dataset.view));$("#page-title").textContent=button.textContent.trim();}));
+  document.querySelectorAll("[data-go]").forEach(button=>button.addEventListener("click",()=>document.querySelector(`[data-view="${button.dataset.go}"]`).click()));
+  $("#new-visitor").addEventListener("click",()=>showModal("visitor-modal"));
+  $("#new-vendor").addEventListener("click",()=>{$("#vendor-form").reset();$("#vendor-form").elements.id.value="";$("#vendor-modal-title").textContent="模擬店を登録";showModal("vendor-modal");});
+  document.querySelectorAll(".cancel").forEach(button=>button.addEventListener("click",()=>closeModal(button.closest(".modal-backdrop"))));
+  document.querySelectorAll(".modal-backdrop").forEach(backdrop=>backdrop.addEventListener("click",event=>{if(event.target===backdrop)closeModal(backdrop);}));
+  $("#visitor-search").addEventListener("input",renderVisitors);
+  $("#vendor-filter").addEventListener("change",renderVendors);
+  $("#visitor-form").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;const button=$("button.primary",form);button.disabled=true;try{const visitor=await api("/api/visitors",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(form)))});cacheTicket(visitor);form.reset();closeModal($("#visitor-modal"));await refresh();showToast(`チケット ${visitor.ticket} を発行しました`);}catch(error){showToast(error.message);}finally{button.disabled=false;}});
+  $("#vendor-form").addEventListener("submit",async event=>{event.preventDefault();const form=event.currentTarget;const data=Object.fromEntries(new FormData(form));const id=data.id;delete data.id;data.waitMinutes=Number(data.waitMinutes);data.x=Number(data.x);data.y=Number(data.y);const button=$("button.primary",form);button.disabled=true;try{await api(id?`/api/vendors/${encodeURIComponent(id)}`:"/api/vendors",{method:id?"PUT":"POST",body:JSON.stringify(data)});closeModal($("#vendor-modal"));await refresh();showToast("模擬店情報を保存しました");}catch(error){showToast(error.message);}finally{button.disabled=false;}});
+  window.addEventListener("online",refresh);window.addEventListener("offline",()=>{$("#connection").textContent="● オフライン";$("#connection").classList.add("offline");});
+  refresh();setInterval(refresh,2000);
+</script>
+</body>
+</html>
