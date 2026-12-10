@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101812" />
+    <meta
+      name="description"
+      content="チケット提示なしで、立ち止まらずに入場できるイベントアプリ"
+    />
+    <title>PASSAGE — ホーム</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101812;
+        --surface: #19231c;
+        --raised: #202c23;
+        --text: #f3f5ef;
+        --muted: #9aa79b;
+        --green: #b7f36b;
+        --green-dark: #23351b;
+        --line: #2b382d;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 85% 0%, rgb(91 127 54 / 16%), transparent 34rem),
+          var(--bg);
+        color: var(--text);
+        font-family: Inter, "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a { color: inherit; text-decoration: none; }
+      button { color: inherit; font: inherit; }
+
+      .app {
+        width: min(100%, 480px);
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 22px 22px 102px;
+      }
+
+      .topbar, .welcome, .section-heading, .event-row, .entry-topline,
+      .entry-footer, .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .topbar { margin-bottom: 30px; }
+      .brand { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 800; letter-spacing: .13em; }
+      .brand-mark {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--green);
+        color: var(--bg);
+        letter-spacing: 0;
+      }
+      .icon-button {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .icon-button svg { width: 19px; height: 19px; }
+      .welcome { align-items: flex-end; margin-bottom: 22px; }
+      .eyebrow, .label { margin: 0; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+      h1 { margin: 7px 0 0; font-size: clamp(25px, 7vw, 31px); letter-spacing: -.06em; }
+      .avatar {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border: 1px solid #536447;
+        border-radius: 50%;
+        background: #2b3828;
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .entry-card {
+        position: relative;
+        overflow: hidden;
+        padding: 22px;
+        border: 1px solid #435b34;
+        border-radius: 24px;
+        background:
+          radial-gradient(circle at 100% 0%, rgb(183 243 107 / 18%), transparent 13rem),
+          linear-gradient(145deg, #25351f, #19251b 68%);
+      }
+      .entry-topline, .entry-main, .entry-footer { position: relative; z-index: 1; }
+      .entry-topline { gap: 8px; }
+      .live-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 10px;
+        border: 1px solid rgb(183 243 107 / 24%);
+        border-radius: 999px;
+        background: rgb(16 24 18 / 40%);
+        color: var(--green);
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+      .entry-main { margin: 27px 0 22px; }
+      .entry-main .label { color: #c4d2bd; }
+      .entry-title { margin: 9px 0 0; font-size: clamp(28px, 8vw, 36px); line-height: 1.28; letter-spacing: -.07em; }
+      .entry-title span { color: var(--green); }
+      .entry-caption { max-width: 260px; margin: 9px 0 0; color: #c0cabe; font-size: 13px; line-height: 1.7; }
+      .entry-footer { gap: 8px; padding-top: 15px; border-top: 1px solid rgb(224 242 215 / 14%); }
+      .verified { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; }
+      .verified svg { width: 17px; height: 17px; color: var(--green); }
+      .text-button { padding: 8px 0 8px 8px; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+      .section { margin-top: 27px; }
+      .section-heading { margin-bottom: 13px; }
+      h2 { margin: 0; font-size: 16px; letter-spacing: -.03em; }
+      .subtle-link { color: var(--muted); font-size: 12px; }
+      .event-card, .info-card { border: 1px solid var(--line); border-radius: 19px; background: var(--surface); }
+      .event-card { padding: 16px; }
+      .event-row { justify-content: flex-start; gap: 13px; }
+      .event-date {
+        display: grid;
+        width: 49px;
+        height: 53px;
+        flex: 0 0 auto;
+        place-content: center;
+        border-radius: 14px;
+        background: var(--green-dark);
+        color: var(--green);
+        text-align: center;
+      }
+      .event-date span:first-child { font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .event-date span:last-child { font-size: 20px; font-weight: 800; line-height: 1.1; }
+      .event-info { min-width: 0; flex: 1; }
+      .event-info h3 { overflow: hidden; margin: 0 0 5px; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+      .event-info p { margin: 0; color: var(--muted); font-size: 11px; }
+      .chevron { color: var(--muted); font-size: 21px; }
+      .divider { height: 1px; margin: 15px 0; background: var(--line); }
+      .event-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; color: #c3cdc2; font-size: 11px; }
+      .event-meta span { display: inline-flex; align-items: center; gap: 5px; }
+      .event-meta svg { width: 14px; height: 14px; color: var(--muted); }
+
+      .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .info-card { min-height: 133px; padding: 15px; }
+      .info-icon { display: grid; width: 32px; height: 32px; margin-bottom: 15px; place-items: center; border-radius: 10px; background: var(--raised); color: var(--green); }
+      .info-icon svg { width: 17px; height: 17px; }
+      .info-card p { margin: 0 0 6px; color: var(--muted); font-size: 11px; }
+      .info-card strong { font-size: 15px; letter-spacing: -.03em; }
+      .crowd-status { display: inline-flex; align-items: center; gap: 6px; }
+      .crowd-status::before { width: 7px; height: 7px; border-radius: 50%; background: var(--green); content: ""; }
+
+      .nav {
+        position: fixed;
+        z-index: 5;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: min(100%, 480px);
+        margin: 0 auto;
+        padding: 11px 22px max(16px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+        background: rgb(16 24 18 / 94%);
+        backdrop-filter: blur(18px);
+      }
+      .nav a { display: grid; min-width: 54px; justify-items: center; gap: 5px; color: #829084; font-size: 10px; }
+      .nav a[aria-current="page"] { color: var(--green); }
+      .nav svg { width: 20px; height: 20px; }
+      .notice {
+        position: fixed;
+        z-index: 10;
+        right: 20px;
+        bottom: 90px;
+        left: 20px;
+        width: fit-content;
+        max-width: calc(100% - 40px);
+        margin: 0 auto;
+        padding: 12px 16px;
+        transform: translateY(12px);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--raised);
+        font-size: 13px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 180ms ease, transform 180ms ease;
+      }
+      .notice.is-visible { transform: translateY(0); opacity: 1; }
+
+      @media (min-width: 600px) {
+        body { padding: 24px 0; }
+        .app { min-height: calc(100vh - 48px); border: 1px solid var(--line); border-radius: 30px; background: rgb(16 24 18 / 75%); }
+        .nav { bottom: 24px; border: 1px solid var(--line); border-radius: 0 0 30px 30px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
