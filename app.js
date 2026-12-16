@@ -48,6 +48,41 @@ app.innerHTML = `
       </div>
     </section>
 
+    <section class="section" aria-labelledby="attendee-status-heading">
+      <div class="section-heading">
+        <h2 id="attendee-status-heading">来場者ステータス</h2>
+        <span class="status-progress" id="status-progress">STEP 2 / 4</span>
+      </div>
+      <article class="status-card">
+        <div class="status-current">
+          <div>
+            <p class="label">現在の状態</p>
+            <strong class="status-chip" id="attendee-status" aria-live="polite"></strong>
+          </div>
+          <p class="status-description" id="status-description"></p>
+        </div>
+        <ol class="status-steps" id="status-steps" aria-label="来場ステータスの進行状況">
+          <li data-status="unverified">未確認</li>
+          <li data-status="waiting">入場待ち</li>
+          <li data-status="entered">入場済み</li>
+          <li data-status="exited">退場済み</li>
+        </ol>
+        <div class="status-controls">
+          <label for="status-select">状態を更新</label>
+          <div class="status-update-row">
+            <select id="status-select">
+              <option value="unverified">未確認</option>
+              <option value="waiting">入場待ち</option>
+              <option value="entered">入場済み</option>
+              <option value="exited">退場済み</option>
+            </select>
+            <button class="status-save-button" id="status-save" type="button">保存</button>
+          </div>
+          <p class="status-error" id="status-error" role="alert"></p>
+        </div>
+      </article>
+    </section>
+
     <section class="section" aria-labelledby="event-heading">
       <div class="section-heading">
         <h2 id="event-heading">今日のイベント</h2>
@@ -244,68 +279,22 @@ const ticketCode = document.querySelector("#ticket-code");
 const ticketCacheStatus = document.querySelector("#ticket-cache-status");
 const closeTicketButton = document.querySelector("#close-ticket");
 const notice = document.querySelector("#notice");
-const settingsDialog = document.querySelector("#entry-settings-dialog");
-const settingsToggle = document.querySelector("#auto-entry-toggle");
-const settingsError = document.querySelector("#settings-error");
-const entryStatusIndicator = document.querySelector("#entry-status-indicator");
-const entryStatus = document.querySelector("#entry-status");
-const entryLabel = document.querySelector("#entry-label");
-const entryTitleLead = document.querySelector("#entry-title-lead");
-const entryTitleHighlight = document.querySelector("#entry-title-highlight");
-const entryCaption = document.querySelector("#entry-caption");
+const attendeeStatus = document.querySelector("#attendee-status");
+const statusDescription = document.querySelector("#status-description");
+const statusProgress = document.querySelector("#status-progress");
+const statusSelect = document.querySelector("#status-select");
+const statusError = document.querySelector("#status-error");
+const statusSteps = [...document.querySelectorAll("#status-steps li")];
+const attendeeStatuses = [
+  { value: "unverified", label: "未確認", description: "入場前の確認が完了していません。" },
+  { value: "waiting", label: "入場待ち", description: "入場準備ができています。ゲートへお進みください。" },
+  { value: "entered", label: "入場済み", description: "会場への入場が完了しています。" },
+  { value: "exited", label: "退場済み", description: "会場を退出した状態です。" },
+];
 let noticeTimeout;
 
 function showNotice(message) {
   notice.textContent = message;
-const ticketStorageKey = "passage.offline-ticket";
-let offlineTicket;
-let ticketSaved = false;
-
-try {
-  const savedTicket = localStorage.getItem(ticketStorageKey);
-  if (savedTicket) {
-    try {
-      const parsedTicket = JSON.parse(savedTicket);
-      if (typeof parsedTicket.code === "string" && parsedTicket.code.startsWith("PG-DEMO-")) {
-        offlineTicket = parsedTicket;
-        ticketSaved = true;
-      }
-    } catch (error) {
-      console.warn("The saved offline ticket could not be read and will be replaced.", error);
-    }
-  }
-  if (!offlineTicket) {
-    const randomPart = window.crypto && typeof window.crypto.randomUUID === "function"
-      ? window.crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()
-      : Math.random().toString(36).slice(2, 14).toUpperCase();
-    offlineTicket = { code: `PG-DEMO-${randomPart}` };
-    localStorage.setItem(ticketStorageKey, JSON.stringify(offlineTicket));
-    ticketSaved = true;
-  }
-} catch (error) {
-  offlineTicket = { code: "PG-DEMO-NOT-SAVED" };
-  console.error("Could not save the offline ticket on this device.", error);
-}
-
-ticketCode.textContent = offlineTicket.code;
-ticketCacheStatus.textContent = ticketSaved
-  ? "このチケットはこの端末に保存されています。"
-  : "端末への保存に失敗しました。オンライン接続中に再読み込みしてください。";
-
-ticketButton.addEventListener("click", () => {
-  ticketDialog.showModal();
-});
-
-closeTicketButton.addEventListener("click", () => {
-  ticketDialog.close();
-});
-
-ticketDialog.addEventListener("click", (event) => {
-  if (event.target === ticketDialog) ticketDialog.close();
-});
-
-settingsButton.addEventListener("click", () => {
-  notice.textContent = "自動入場は有効です。本人確認も完了しています。";
   notice.classList.add("is-visible");
   window.clearTimeout(noticeTimeout);
   noticeTimeout = window.setTimeout(() => {
@@ -313,99 +302,52 @@ settingsButton.addEventListener("click", () => {
   }, 2800);
 }
 
-function updateEntryStatus(enabled) {
-  entryStatusIndicator.classList.toggle("is-disabled", !enabled);
-  entryStatus.textContent = `自動入場 ${enabled ? "ON" : "OFF"}`;
-  entryLabel.textContent = enabled
-    ? "チケット提示は必要ありません"
-    : "自動入場は現在オフです";
-  entryTitleLead.textContent = enabled ? "そのまま、" : "入場前に、";
-  entryTitleHighlight.textContent = enabled ? "入場ゲートへ。" : "設定を確認。";
-  entryCaption.textContent = enabled
-    ? "会場に着いたら、立ち止まらずに通るだけ。入場認証の準備ができています。"
-    : "スマート自動入場をオンにすると、対応ゲートでスムーズに入場できます。";
-}
+settingsButton.addEventListener("click", () => {
+  showNotice("自動入場は有効です。本人確認も完了しています。");
+});
 
-let autoEntryEnabled = true;
+let currentAttendeeStatus = "waiting";
 try {
-  const savedSetting = window.localStorage.getItem("passage-auto-entry");
-  if (savedSetting === "true" || savedSetting === "false") {
-    autoEntryEnabled = savedSetting === "true";
+  const savedStatus = window.localStorage.getItem("passage-attendee-status");
+  if (attendeeStatuses.some((status) => status.value === savedStatus)) {
+    currentAttendeeStatus = savedStatus;
   }
 } catch {
-  showNotice("保存済みの入場設定を読み込めません。自動入場 ON として表示しています。");
+  showNotice("保存済みの来場者ステータスを読み込めません。入場待ちとして表示しています。");
 }
 
-updateEntryStatus(autoEntryEnabled);
+function renderAttendeeStatus() {
+  const currentIndex = attendeeStatuses.findIndex((status) => status.value === currentAttendeeStatus);
+  const status = attendeeStatuses[currentIndex];
+  attendeeStatus.textContent = status.label;
+  attendeeStatus.className = `status-chip status-${status.value}`;
+  statusDescription.textContent = status.description;
+  statusProgress.textContent = `STEP ${currentIndex + 1} / ${attendeeStatuses.length}`;
+  statusSelect.value = status.value;
+  statusSteps.forEach((step, index) => {
+    step.classList.toggle("is-complete", index < currentIndex);
+    step.classList.toggle("is-current", index === currentIndex);
+  });
+}
 
-settingsButton.addEventListener("click", () => {
-  settingsToggle.checked = autoEntryEnabled;
-  settingsError.textContent = "";
-  settingsDialog.showModal();
-});
+renderAttendeeStatus();
 
-document.querySelector("#settings-close").addEventListener("click", () => {
-  settingsDialog.close();
-});
-
-document.querySelector("#settings-cancel").addEventListener("click", () => {
-  settingsDialog.close();
-});
-
-document.querySelector("#settings-save").addEventListener("click", () => {
-  const requestedSetting = settingsToggle.checked;
-  try {
-    window.localStorage.setItem("passage-auto-entry", String(requestedSetting));
-  } catch {
-    settingsError.textContent = "設定を保存できませんでした。ブラウザーの保存領域を確認して、もう一度お試しください。";
+document.querySelector("#status-save").addEventListener("click", () => {
+  const requestedStatus = statusSelect.value;
+  if (!attendeeStatuses.some((status) => status.value === requestedStatus)) {
+    statusError.textContent = "有効なステータスを選択してください。";
     return;
   }
 
-  autoEntryEnabled = requestedSetting;
-  updateEntryStatus(autoEntryEnabled);
-  settingsDialog.close();
-  showNotice(autoEntryEnabled ? "スマート自動入場を有効にしました。" : "スマート自動入場をオフにしました。");
-});
+  try {
+    window.localStorage.setItem("passage-attendee-status", requestedStatus);
+  } catch {
+    statusError.textContent = "ステータスを保存できませんでした。ブラウザーの保存領域を確認してください。";
+    return;
+  }
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
-      console.error("Could not enable offline app support.", error);
-      notice.textContent = "オフライン表示の準備に失敗しました。オンライン接続を確認してください。";
-      notice.classList.add("is-visible");
-    });
-  });
-}
-const mapPins = [...document.querySelectorAll(".map-pin")];
-const mapDetailsTitle = document.querySelector("#map-details-title");
-const mapDetailsDescription = document.querySelector("#map-details-description");
-const mapDetailsIcon = document.querySelector("#map-details-icon");
-
-document.querySelectorAll(".map-filter").forEach((filter) => {
-  filter.addEventListener("click", () => {
-    const category = filter.dataset.mapFilter;
-    const selectedPin = mapPins.find((pin) => pin.getAttribute("aria-pressed") === "true");
-    document.querySelectorAll(".map-filter").forEach((button) => {
-      button.setAttribute("aria-pressed", String(button === filter));
-    });
-    mapPins.forEach((pin) => {
-      pin.hidden = category !== "all" && pin.dataset.category !== category;
-      if (pin.hidden) pin.setAttribute("aria-pressed", "false");
-    });
-
-    if (selectedPin?.hidden) {
-      mapDetailsTitle.textContent = "マップ上の場所を選択";
-      mapDetailsDescription.textContent = "マーカーをタップすると、場所の案内が表示されます。";
-      mapDetailsIcon.textContent = "⌖";
-    }
-  });
-});
-
-mapPins.forEach((pin) => {
-  pin.addEventListener("click", () => {
-    mapPins.forEach((item) => item.setAttribute("aria-pressed", String(item === pin)));
-    mapDetailsIcon.textContent = pin.dataset.icon;
-    mapDetailsTitle.textContent = pin.dataset.title;
-    mapDetailsDescription.textContent = pin.dataset.description;
-  });
+  currentAttendeeStatus = requestedStatus;
+  statusError.textContent = "";
+  renderAttendeeStatus();
+  showNotice(`来場者ステータスを「${attendeeStatuses.find((status) => status.value === requestedStatus).label}」に更新しました。`);
 });

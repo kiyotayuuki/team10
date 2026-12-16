@@ -238,9 +238,31 @@
       .section { margin-top: 27px; }
       .section-heading { margin-bottom: 13px; }
       h2 { margin: 0; font-size: 16px; letter-spacing: -.03em; }
+      .status-progress { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
       .subtle-link { color: var(--muted); font-size: 12px; }
       .event-card, .info-card { border: 1px solid var(--line); border-radius: 19px; background: var(--surface); }
       .event-card { padding: 16px; }
+      .status-card { padding: 17px; border: 1px solid var(--line); border-radius: 19px; background: var(--surface); }
+      .status-current { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+      .status-chip { display: inline-flex; margin-top: 9px; padding: 7px 11px; border: 1px solid transparent; border-radius: 999px; font-size: 13px; }
+      .status-unverified { border-color: #9c624e; background: #3a2821; color: #ffb79d; }
+      .status-waiting { border-color: #8d7740; background: #38321e; color: #f5d477; }
+      .status-entered { border-color: #435b34; background: var(--green-dark); color: var(--green); }
+      .status-exited { border-color: #4c6070; background: #25313a; color: #bdd9ed; }
+      .status-description { max-width: 190px; margin: 20px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: right; }
+      .status-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 18px 0; padding: 0; list-style: none; }
+      .status-steps li { position: relative; padding-top: 15px; color: #718075; font-size: 9px; text-align: center; }
+      .status-steps li::before { position: absolute; top: 0; left: 50%; width: 7px; height: 7px; transform: translateX(-50%); border-radius: 50%; background: #526055; content: ""; }
+      .status-steps li.is-complete, .status-steps li.is-current { color: var(--green); }
+      .status-steps li.is-complete::before, .status-steps li.is-current::before { background: var(--green); }
+      .status-controls { padding-top: 14px; border-top: 1px solid var(--line); }
+      .status-controls label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 11px; }
+      .status-update-row { display: flex; gap: 8px; }
+      .status-update-row select { min-width: 0; flex: 1; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--raised); color: var(--text); font: inherit; font-size: 12px; }
+      .status-save-button { padding: 10px 16px; border: 0; border-radius: 11px; background: var(--green); color: var(--bg); font-size: 12px; font-weight: 800; cursor: pointer; }
+      .status-controls select:focus-visible, .status-save-button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+      .status-error { margin: 9px 0 0; color: #ffb4a9; font-size: 11px; }
+      .status-error:empty { display: none; }
       .event-row { justify-content: flex-start; gap: 13px; }
       .event-date {
         display: grid;
