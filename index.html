@@ -1,170 +1,83 @@
 <!doctype html>
 <html lang="ja">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#101812" />
-    <meta
-      name="description"
-      content="チケット提示なしで、立ち止まらずに入場できるイベントアプリ"
-    />
-    <title>PASSAGE — ホーム</title>
-    <style>
-      :root {
-        color-scheme: dark;
-        --bg: #101812;
-        --surface: #19231c;
-        --raised: #202c23;
-        --text: #f3f5ef;
-        --muted: #9aa79b;
-        --green: #b7f36b;
-        --green-dark: #23351b;
-        --line: #2b382d;
-      }
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101812">
+    <meta name="description" content="来場者の入場、模擬店、スタッフ業務を管理するイベント運営アプリ">
+    <title>PASSAGE — イベント運営</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="PASSAGE ホーム">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span>PASSAGE<small>EVENT OPERATIONS</small></span>
+        </a>
+        <div class="nav-group">
+          <p class="nav-label">WORKSPACE</p>
+          <nav class="main-nav" aria-label="メインナビゲーション">
+            <button class="nav-button active" type="button" data-view="dashboard" data-label="ダッシュボード"><span aria-hidden="true">⌂</span>ダッシュボード</button>
+            <button class="nav-button" type="button" data-view="visitors" data-label="来場者・入場"><span aria-hidden="true">♙</span>来場者・入場</button>
+            <button class="nav-button" type="button" data-view="vendors" data-label="模擬店"><span aria-hidden="true">▤</span>模擬店</button>
+            <button class="nav-button" type="button" data-view="tasks" data-label="スタッフタスク"><span aria-hidden="true">✓</span>スタッフタスク</button>
+          </nav>
+        </div>
+        <div class="venue-card">
+          <span class="venue-symbol" aria-hidden="true">✳</span>
+          <div><strong>第12回 まちフェス</strong><span class="venue-state">イベント開催中</span></div>
+        </div>
+      </aside>
 
-      * { box-sizing: border-box; }
+      <main class="main-content">
+        <header class="topbar">
+          <div><p class="eyebrow">EVENT OPERATIONS</p><h1 id="page-title">ダッシュボード</h1></div>
+          <div class="top-actions"><span class="live-pill" id="connection"><i></i>接続中</span><div class="avatar" aria-label="運営スタッフ">運</div></div>
+        </header>
 
-      body {
-        min-width: 320px;
-        min-height: 100vh;
-        margin: 0;
-        background:
-          radial-gradient(ellipse at 85% 0%, rgb(91 127 54 / 16%), transparent 34rem),
-          var(--bg);
-        color: var(--text);
-        font-family: Inter, "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
-        -webkit-font-smoothing: antialiased;
-      }
+        <section class="view active" id="dashboard" aria-labelledby="dashboard-title">
+          <div class="welcome"><div><p class="eyebrow">EVENT DAY · LIVE OPERATIONS</p><h2 id="dashboard-title">会場の状況</h2><p class="muted">イベントの様子をリアルタイムで確認できます</p></div><span class="date-chip" id="today-date"></span></div>
+          <div class="stats">
+            <article class="stat-card"><div class="stat-top"><span>入場済み</span><span class="stat-icon">♙</span></div><div class="stat-value" id="stat-visitors">—</div><p>発行チケット数 <span id="stat-ticket-total">—</span></p></article>
+            <article class="stat-card"><div class="stat-top"><span>営業中の模擬店</span><span class="stat-icon">▤</span></div><div class="stat-value" id="stat-vendors">—</div><p>登録店舗の営業状況</p></article>
+            <article class="stat-card"><div class="stat-top"><span>平均待ち時間</span><span class="stat-icon">◷</span></div><div class="stat-value"><span id="stat-wait">—</span><small>分</small></div><p>営業中の店舗を集計</p></article>
+            <article class="stat-card"><div class="stat-top"><span>未完了タスク</span><span class="stat-icon">✓</span></div><div class="stat-value" id="stat-tasks">—</div><p>スタッフの対応事項</p></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel map-panel">
+              <div class="panel-heading"><div><p class="eyebrow">VENUE GUIDE</p><h3>デジタル会場マップ</h3></div><button class="text-button" type="button" data-go="vendors">営業状況を見る <span aria-hidden="true">→</span></button></div>
+              <div class="map" id="map" aria-label="模擬店マップ"></div>
+              <div class="map-legend"><span><i class="legend-dot"></i>営業中</span><span><i class="legend-dot busy"></i>準備中・混雑</span><span><i class="legend-dot closed"></i>休業</span></div>
+            </article>
+            <article class="panel activity-panel">
+              <div class="panel-heading"><div><p class="eyebrow">LIVE UPDATES</p><h3>運営状況</h3></div><span class="live-mini"><i></i>最新</span></div>
+              <div class="activity" id="activity"></div>
+            </article>
+          </div>
+          <section class="panel quick-panel">
+            <div class="panel-heading"><div><p class="eyebrow">QUICK ACTIONS</p><h3>すぐに操作</h3></div></div>
+            <div class="quick-actions">
+              <button type="button" class="quick-action" data-go="visitors"><span>♙</span><strong>チケットを発行</strong><small>来場者のアカウントを登録</small><b aria-hidden="true">→</b></button>
+              <button type="button" class="quick-action" data-go="vendors"><span>▤</span><strong>模擬店を登録</strong><small>営業情報やメニューを管理</small><b aria-hidden="true">→</b></button>
+              <button type="button" class="quick-action" data-go="tasks"><span>✓</span><strong>タスクを確認</strong><small>チームの対応状況をチェック</small><b aria-hidden="true">→</b></button>
+            </div>
+          </section>
+        </section>
 
-      a { color: inherit; text-decoration: none; }
-      button { color: inherit; font: inherit; }
+        <section class="view" id="visitors" aria-labelledby="visitors-title">
+          <div class="page-intro"><div><p class="eyebrow">GUEST MANAGEMENT</p><h2 id="visitors-title">来場者・スマート入場</h2><p class="muted">チケット発行と入場ステータスを管理します</p></div><button class="primary" id="new-visitor" type="button"><span aria-hidden="true">＋</span> アカウント・チケット発行</button></div>
+          <div class="callout"><span class="callout-icon" aria-hidden="true">✦</span><div><strong>スマート自動入場</strong><p>来場者のチケットを照合し、入場を記録できます。発行済みチケットはこの端末にも保存され、オフラインでも表示できます。</p></div></div>
+          <div class="section-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input id="visitor-search" type="search" placeholder="名前・メール・チケット番号で検索" aria-label="来場者を検索"></label><span class="muted" id="ticket-cache"></span></div>
+          <div class="table-wrap"><table><thead><tr><th>来場者</th><th>メールアドレス</th><th>チケット</th><th>ステータス</th><th>アクション</th></tr></thead><tbody id="visitor-rows"></tbody></table></div>
+        </section>
 
-      .app {
-        width: min(100%, 480px);
-        min-height: 100vh;
-        margin: 0 auto;
-        padding: 22px 22px 102px;
-      }
-
-      .topbar, .welcome, .section-heading, .event-row, .entry-topline,
-      .entry-footer, .nav {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-
-      .topbar { margin-bottom: 30px; }
-      .brand { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 800; letter-spacing: .13em; }
-      .brand-mark {
-        display: grid;
-        width: 30px;
-        height: 30px;
-        place-items: center;
-        border-radius: 10px;
-        background: var(--green);
-        color: var(--bg);
-        letter-spacing: 0;
-      }
-      .icon-button {
-        display: grid;
-        width: 42px;
-        height: 42px;
-        place-items: center;
-        border: 1px solid var(--line);
-        border-radius: 50%;
-        background: var(--surface);
-        cursor: pointer;
-      }
-      .icon-button svg { width: 19px; height: 19px; }
-      .welcome { align-items: flex-end; margin-bottom: 22px; }
-      .eyebrow, .label { margin: 0; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
-      h1 { margin: 7px 0 0; font-size: clamp(25px, 7vw, 31px); letter-spacing: -.06em; }
-      .avatar {
-        display: grid;
-        width: 44px;
-        height: 44px;
-        place-items: center;
-        border: 1px solid #536447;
-        border-radius: 50%;
-        background: #2b3828;
-        color: var(--green);
-        font-size: 13px;
-        font-weight: 700;
-      }
-
-      .entry-card {
-        position: relative;
-        overflow: hidden;
-        padding: 22px;
-        border: 1px solid #435b34;
-        border-radius: 24px;
-        background:
-          radial-gradient(circle at 100% 0%, rgb(183 243 107 / 18%), transparent 13rem),
-          linear-gradient(145deg, #25351f, #19251b 68%);
-      }
-      .entry-topline, .entry-main, .entry-footer { position: relative; z-index: 1; }
-      .entry-topline { gap: 8px; }
-      .live-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 7px;
-        padding: 7px 10px;
-        border: 1px solid rgb(183 243 107 / 24%);
-        border-radius: 999px;
-        background: rgb(16 24 18 / 40%);
-        color: var(--green);
-        font-size: 11px;
-        font-weight: 700;
-        white-space: nowrap;
-      }
-      .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
-      .entry-main { margin: 27px 0 22px; }
-      .entry-main .label { color: #c4d2bd; }
-      .entry-title { margin: 9px 0 0; font-size: clamp(28px, 8vw, 36px); line-height: 1.28; letter-spacing: -.07em; }
-      .entry-title span { color: var(--green); }
-      .entry-caption { max-width: 260px; margin: 9px 0 0; color: #c0cabe; font-size: 13px; line-height: 1.7; }
-      .entry-footer { gap: 8px; padding-top: 15px; border-top: 1px solid rgb(224 242 215 / 14%); }
-      .verified { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; }
-      .verified svg { width: 17px; height: 17px; color: var(--green); }
-      .text-button { padding: 8px 0 8px 8px; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-
-      .section { margin-top: 27px; }
-      .section-heading { margin-bottom: 13px; }
-      h2 { margin: 0; font-size: 16px; letter-spacing: -.03em; }
-      .subtle-link { color: var(--muted); font-size: 12px; }
-      .event-card, .info-card { border: 1px solid var(--line); border-radius: 19px; background: var(--surface); }
-      .event-card { padding: 16px; }
-      .event-row { justify-content: flex-start; gap: 13px; }
-      .event-date {
-        display: grid;
-        width: 49px;
-        height: 53px;
-        flex: 0 0 auto;
-        place-content: center;
-        border-radius: 14px;
-        background: var(--green-dark);
-        color: var(--green);
-        text-align: center;
-      }
-      .event-date span:first-child { font-size: 10px; font-weight: 700; letter-spacing: .08em; }
-      .event-date span:last-child { font-size: 20px; font-weight: 800; line-height: 1.1; }
-      .event-info { min-width: 0; flex: 1; }
-      .event-info h3 { overflow: hidden; margin: 0 0 5px; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
-      .event-info p { margin: 0; color: var(--muted); font-size: 11px; }
-      .chevron { color: var(--muted); font-size: 21px; }
-      .divider { height: 1px; margin: 15px 0; background: var(--line); }
-      .event-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; color: #c3cdc2; font-size: 11px; }
-      .event-meta span { display: inline-flex; align-items: center; gap: 5px; }
-      .event-meta svg { width: 14px; height: 14px; color: var(--muted); }
-
-      .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-      .info-card { min-height: 133px; padding: 15px; }
-      .info-icon { display: grid; width: 32px; height: 32px; margin-bottom: 15px; place-items: center; border-radius: 10px; background: var(--raised); color: var(--green); }
-      .info-icon svg { width: 17px; height: 17px; }
-      .info-card p { margin: 0 0 6px; color: var(--muted); font-size: 11px; }
-      .info-card strong { font-size: 15px; letter-spacing: -.03em; }
-      .crowd-status { display: inline-flex; align-items: center; gap: 6px; }
-      .crowd-status::before { width: 7px; height: 7px; border-radius: 50%; background: var(--green); content: ""; }
+        <section class="view" id="vendors" aria-labelledby="vendors-title">
+          <div class="page-intro"><div><p class="eyebrow">STALL MANAGEMENT</p><h2 id="vendors-title">模擬店・営業状況</h2><p class="muted">出店情報、メニューカテゴリー、待ち時間を更新します</p></div><button class="primary" id="new-vendor" type="button"><span aria-hidden="true">＋</span> 模擬店を登録</button></div>
+          <div class="section-toolbar"><label class="filter-label">カテゴリー<select id="vendor-filter"><option value="">すべて</option><option>フード</option><option>ドリンク</option><option>スイーツ</option><option>グッズ</option></select></label><span class="muted">情報は約2秒ごとに更新</span></div>
+          <div class="vendor-grid" id="vendor-grid"></div>
+        </section>
 
       .venue-map-card {
         overflow: hidden;
