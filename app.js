@@ -1,4 +1,37 @@
 const app = document.querySelector("#app");
+const store = window.PassageStore;
+const escapeHtml = store.escapeHtml;
+const stallStatusLabels = {
+  open: "営業中",
+  preparing: "準備中",
+  break: "休憩中",
+  closed: "本日終了",
+};
+const visitorStatusLabels = {
+  unverified: "未確認",
+  waiting: "入場待ち",
+  entered: "入場済み",
+  exited: "退場済み",
+};
+const visitorStatusDescriptions = {
+  unverified: "入場前の確認が完了していません。",
+  waiting: "入場準備ができています。ゲートへお進みください。",
+  entered: "会場への入場が完了しています。",
+  exited: "会場を退出した状態です。",
+};
+const crowdStatusLabels = {
+  smooth: "スムーズ",
+  moderate: "やや混雑",
+  crowded: "混雑",
+};
+let venueData;
+let dataLoadError = "";
+try {
+  venueData = store.load();
+} catch {
+  venueData = store.createDefaults();
+  dataLoadError = "保存データを読み込めません。ブラウザーの保存領域を確認してください。";
+}
 
 app.innerHTML = `
   <main class="app">
@@ -44,6 +77,19 @@ app.innerHTML = `
       </div>
     </section>
 
+    <section class="section" aria-labelledby="visitor-status-heading">
+      <div class="section-heading">
+        <h2 id="visitor-status-heading">あなたの来場ステータス</h2>
+      </div>
+      <article class="visitor-status-card" id="visitor-status-card">
+        <div>
+          <p class="label">現在の状態</p>
+          <strong id="visitor-status" class="visitor-status-chip"></strong>
+        </div>
+        <p id="visitor-status-description"></p>
+      </article>
+    </section>
+
     <section class="section" aria-labelledby="event-heading">
       <div class="section-heading">
         <h2 id="event-heading">今日のイベント</h2>
@@ -78,6 +124,34 @@ app.innerHTML = `
       </article>
     </section>
 
+    <section class="section" aria-labelledby="stall-heading">
+      <div class="section-heading">
+        <h2 id="stall-heading">模擬店の営業状況</h2>
+        <span class="live-pill"><span class="live-dot" aria-hidden="true"></span>リアルタイム</span>
+      </div>
+      <p class="stall-intro">営業状況は更新と同時に反映されます。</p>
+      <div class="stall-list">
+        ${venueData.stalls.length ? venueData.stalls.map((stall) => `
+          <article class="stall-card" data-stall-id="${escapeHtml(stall.id)}">
+            <div class="stall-heading">
+              <div>
+                <span class="stall-category">${escapeHtml(stall.category)}</span>
+                <h3>${escapeHtml(stall.name)}</h3>
+              </div>
+              <strong class="stall-badge status-${stall.status}" data-stall-status>${stallStatusLabels[stall.status]}</strong>
+            </div>
+            <p class="stall-updated">${stall.updatedAt ? `更新: ${formatUpdatedAt(stall.updatedAt)}` : "更新: 初期登録"}</p>
+            ${stall.menus.length ? `
+              <ul class="customer-menu-list">
+                ${stall.menus.map((menu) => `<li><span><span class="menu-tag">${escapeHtml(menu.category)}</span>${escapeHtml(menu.name)}</span><strong>${Number(menu.price).toLocaleString("ja-JP")}円</strong></li>`).join("")}
+              </ul>
+            ` : '<p class="no-menu">現在、登録メニューはありません。</p>'}
+          </article>
+        `).join("") : '<p class="empty-stalls">現在、営業中の模擬店情報はありません。</p>'}
+      </div>
+      <p class="stall-admin-link"><a href="./admin.html">管理者ページ →</a></p>
+    </section>
+
     <section class="section" aria-labelledby="guide-heading">
       <div class="section-heading">
         <h2 id="guide-heading">会場ガイド</h2>
@@ -100,7 +174,7 @@ app.innerHTML = `
             </svg>
           </span>
           <p>現在の混雑状況</p>
-          <strong class="crowd-status">スムーズ</strong>
+          <strong class="crowd-status" id="crowd-status">${crowdStatusLabels[venueData.crowdStatus]}</strong>
         </article>
       </div>
     </section>
@@ -138,11 +212,66 @@ const settingsButton = document.querySelector("#entry-settings");
 const notice = document.querySelector("#notice");
 let noticeTimeout;
 
-settingsButton.addEventListener("click", () => {
-  notice.textContent = "自動入場は有効です。本人確認も完了しています。";
+if (settingsButton) {
+  settingsButton.addEventListener("click", () => {
+    showNotice("自動入場は有効です。本人確認も完了しています。");
+  });
+}
+
+function showNotice(message) {
+  notice.textContent = message;
   notice.classList.add("is-visible");
   window.clearTimeout(noticeTimeout);
   noticeTimeout = window.setTimeout(() => {
     notice.classList.remove("is-visible");
   }, 2800);
-});
+}
+
+function formatUpdatedAt(timestamp) {
+  if (!timestamp) {
+    return "初期登録";
+  }
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) {
+    return "時刻不明";
+  }
+  return new Intl.DateTimeFormat("ja-JP", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).format(date);
+}
+
+function renderVenueData(data) {
+  venueData = data;
+  const stallList = document.querySelector(".stall-list");
+  stallList.innerHTML = data.stalls.length ? data.stalls.map((stall) => `
+    <article class="stall-card" data-stall-id="${escapeHtml(stall.id)}">
+      <div class="stall-heading">
+        <div><span class="stall-category">${escapeHtml(stall.category)}</span><h3>${escapeHtml(stall.name)}</h3></div>
+        <strong class="stall-badge status-${stall.status}" data-stall-status>${stallStatusLabels[stall.status]}</strong>
+      </div>
+      <p class="stall-updated">${stall.updatedAt ? `更新: ${formatUpdatedAt(stall.updatedAt)}` : "更新: 初期登録"}</p>
+      ${stall.menus.length ? `<ul class="customer-menu-list">${stall.menus.map((menu) => `<li><span><span class="menu-tag">${escapeHtml(menu.category)}</span>${escapeHtml(menu.name)}</span><strong>${Number(menu.price).toLocaleString("ja-JP")}円</strong></li>`).join("")}</ul>` : '<p class="no-menu">現在、登録メニューはありません。</p>'}
+    </article>
+  `).join("") : '<p class="empty-stalls">現在、模擬店情報はありません。</p>';
+
+  const visitor = data.visitors.find((item) => item.id === "visitor-aoi");
+  const visitorCard = document.querySelector("#visitor-status-card");
+  if (visitor) {
+    document.querySelector("#visitor-status").textContent = visitorStatusLabels[visitor.status];
+    document.querySelector("#visitor-status").className = `visitor-status-chip visitor-${visitor.status}`;
+    document.querySelector("#visitor-status-description").textContent = visitorStatusDescriptions[visitor.status];
+    visitorCard.hidden = false;
+  } else {
+    visitorCard.hidden = true;
+  }
+
+  document.querySelector("#crowd-status").textContent = crowdStatusLabels[data.crowdStatus];
+}
+
+renderVenueData(venueData);
+if (dataLoadError) {
+  showNotice(dataLoadError);
+}
+store.subscribe(renderVenueData);

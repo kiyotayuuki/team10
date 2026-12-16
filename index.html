@@ -134,6 +134,38 @@
       .subtle-link { color: var(--muted); font-size: 12px; }
       .event-card, .info-card { border: 1px solid var(--line); border-radius: 19px; background: var(--surface); }
       .event-card { padding: 16px; }
+      .stall-intro { margin: -4px 0 12px; color: var(--muted); font-size: 11px; }
+      .stall-list { display: grid; gap: 10px; }
+      .stall-card { padding: 15px; border: 1px solid var(--line); border-radius: 17px; background: var(--surface); }
+      .stall-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+      .stall-category { color: var(--muted); font-size: 10px; }
+      .stall-heading h3 { margin: 4px 0 0; font-size: 14px; }
+      .stall-badge { flex: 0 0 auto; padding: 6px 9px; border: 1px solid transparent; border-radius: 999px; font-size: 10px; }
+      .status-open { border-color: #435b34; background: var(--green-dark); color: var(--green); }
+      .status-preparing { border-color: #8d7740; background: #38321e; color: #f5d477; }
+      .status-break { border-color: #4c6070; background: #25313a; color: #bdd9ed; }
+      .status-closed { border-color: #624345; background: #392729; color: #f3b4b4; }
+      .stall-updated { margin: 9px 0 12px; color: var(--muted); font-size: 10px; }
+      .stall-controls { padding-top: 11px; border-top: 1px solid var(--line); }
+      .stall-controls label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 10px; }
+      .stall-update-row { display: flex; gap: 8px; }
+      .stall-update-row select { min-width: 0; flex: 1; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); color: var(--text); font: inherit; font-size: 11px; }
+      .stall-save-button { padding: 9px 14px; border: 0; border-radius: 10px; background: var(--green); color: var(--bg); font-size: 11px; font-weight: 800; cursor: pointer; }
+      .stall-controls select:focus-visible, .stall-save-button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+      .stall-error { margin: 8px 0 0; color: #ffb4a9; font-size: 10px; }
+      .stall-error:empty { display: none; }
+      .stall-admin-link { margin: 12px 0 0; color: var(--muted); font-size: 11px; text-align: right; }
+      .stall-admin-link a { text-decoration: underline; text-underline-offset: 3px; }
+      .customer-menu-list { display: grid; gap: 8px; margin: 12px 0 0; padding: 11px 0 0; border-top: 1px solid var(--line); list-style: none; }
+      .customer-menu-list li { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; color: #d6ddd4; font-size: 11px; }
+      .customer-menu-list li > span { min-width: 0; }
+      .customer-menu-list li > strong { flex: 0 0 auto; font-size: 11px; }
+      .menu-tag, .tag { display: inline-block; margin-right: 6px; padding: 2px 6px; border-radius: 999px; background: var(--raised); color: var(--muted); font-size: 9px; }
+      .no-menu, .empty-stalls { margin: 12px 0 0; color: var(--muted); font-size: 11px; }
+      .visitor-status-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+      .visitor-status-chip { display: inline-flex; margin-top: 8px; padding: 6px 10px; border: 1px solid #435b34; border-radius: 999px; background: var(--green-dark); color: var(--green); font-size: 12px; }
+      .visitor-status-card > p { max-width: 220px; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: right; }
+      .visitor-status-card[hidden] { display: none; }
       .event-row { justify-content: flex-start; gap: 13px; }
       .event-date {
         display: grid;
@@ -215,6 +247,7 @@
   </head>
   <body>
     <div id="app"></div>
+    <script src="./venue-store.js" defer></script>
     <script src="./app.js" defer></script>
   </body>
 </html>
