@@ -25,9 +25,12 @@ app.innerHTML = `
     <section class="entry-card" aria-labelledby="entry-title">
       <div class="entry-topline">
         <span class="label">YOUR SMART ENTRY</span>
-        <span class="live-pill"><span class="live-dot" aria-hidden="true"></span>自動入場 ON</span>
+        <span class="live-pill" id="entry-status-indicator"><span class="live-dot" aria-hidden="true"></span><span id="entry-status">自動入場 ON</span></span>
       </div>
       <div class="entry-main">
+        <p class="label" id="entry-label">チケット提示は必要ありません</p>
+        <h2 class="entry-title" id="entry-title"><span id="entry-title-lead">そのまま、</span><br /><span id="entry-title-highlight">入場ゲートへ。</span></h2>
+        <p class="entry-caption" id="entry-caption">会場に着いたら、立ち止まらずに通るだけ。入場認証の準備ができています。</p>
         <p class="label">チケット提示は必要ありません</p>
         <h2 class="entry-title" id="entry-title">そのまま、<br /><span>入場ゲートへ。</span></h2>
         <p class="entry-caption">会場に着いたら、立ち止まらずに通るだけ。入場認証の準備ができています。</p>
@@ -210,6 +213,28 @@ app.innerHTML = `
   </nav>
   </main>
   <div class="notice" id="notice" role="status" aria-live="polite"></div>
+  <dialog class="settings-dialog" id="entry-settings-dialog" aria-labelledby="settings-title" aria-describedby="settings-description">
+    <div class="settings-header">
+      <div>
+        <p class="label">SMART ENTRY</p>
+        <h2 id="settings-title">入場設定</h2>
+      </div>
+      <button class="dialog-close" id="settings-close" type="button" aria-label="閉じる">×</button>
+    </div>
+    <p class="settings-description" id="settings-description">自動入場を有効にすると、対応ゲートでチケットを提示せずに入場できます。</p>
+    <label class="setting-toggle" for="auto-entry-toggle">
+      <span>
+        <strong>スマート自動入場</strong>
+        <span class="setting-hint">この端末に設定を保存します</span>
+      </span>
+      <input id="auto-entry-toggle" type="checkbox" />
+    </label>
+    <p class="settings-error" id="settings-error" role="alert"></p>
+    <div class="settings-actions">
+      <button class="secondary-button" id="settings-cancel" type="button">キャンセル</button>
+      <button class="primary-button" id="settings-save" type="button">設定を保存</button>
+    </div>
+  </dialog>
 `;
 
 const settingsButton = document.querySelector("#entry-settings");
@@ -219,8 +244,19 @@ const ticketCode = document.querySelector("#ticket-code");
 const ticketCacheStatus = document.querySelector("#ticket-cache-status");
 const closeTicketButton = document.querySelector("#close-ticket");
 const notice = document.querySelector("#notice");
+const settingsDialog = document.querySelector("#entry-settings-dialog");
+const settingsToggle = document.querySelector("#auto-entry-toggle");
+const settingsError = document.querySelector("#settings-error");
+const entryStatusIndicator = document.querySelector("#entry-status-indicator");
+const entryStatus = document.querySelector("#entry-status");
+const entryLabel = document.querySelector("#entry-label");
+const entryTitleLead = document.querySelector("#entry-title-lead");
+const entryTitleHighlight = document.querySelector("#entry-title-highlight");
+const entryCaption = document.querySelector("#entry-caption");
 let noticeTimeout;
 
+function showNotice(message) {
+  notice.textContent = message;
 const ticketStorageKey = "passage.offline-ticket";
 let offlineTicket;
 let ticketSaved = false;
@@ -275,6 +311,60 @@ settingsButton.addEventListener("click", () => {
   noticeTimeout = window.setTimeout(() => {
     notice.classList.remove("is-visible");
   }, 2800);
+}
+
+function updateEntryStatus(enabled) {
+  entryStatusIndicator.classList.toggle("is-disabled", !enabled);
+  entryStatus.textContent = `自動入場 ${enabled ? "ON" : "OFF"}`;
+  entryLabel.textContent = enabled
+    ? "チケット提示は必要ありません"
+    : "自動入場は現在オフです";
+  entryTitleLead.textContent = enabled ? "そのまま、" : "入場前に、";
+  entryTitleHighlight.textContent = enabled ? "入場ゲートへ。" : "設定を確認。";
+  entryCaption.textContent = enabled
+    ? "会場に着いたら、立ち止まらずに通るだけ。入場認証の準備ができています。"
+    : "スマート自動入場をオンにすると、対応ゲートでスムーズに入場できます。";
+}
+
+let autoEntryEnabled = true;
+try {
+  const savedSetting = window.localStorage.getItem("passage-auto-entry");
+  if (savedSetting === "true" || savedSetting === "false") {
+    autoEntryEnabled = savedSetting === "true";
+  }
+} catch {
+  showNotice("保存済みの入場設定を読み込めません。自動入場 ON として表示しています。");
+}
+
+updateEntryStatus(autoEntryEnabled);
+
+settingsButton.addEventListener("click", () => {
+  settingsToggle.checked = autoEntryEnabled;
+  settingsError.textContent = "";
+  settingsDialog.showModal();
+});
+
+document.querySelector("#settings-close").addEventListener("click", () => {
+  settingsDialog.close();
+});
+
+document.querySelector("#settings-cancel").addEventListener("click", () => {
+  settingsDialog.close();
+});
+
+document.querySelector("#settings-save").addEventListener("click", () => {
+  const requestedSetting = settingsToggle.checked;
+  try {
+    window.localStorage.setItem("passage-auto-entry", String(requestedSetting));
+  } catch {
+    settingsError.textContent = "設定を保存できませんでした。ブラウザーの保存領域を確認して、もう一度お試しください。";
+    return;
+  }
+
+  autoEntryEnabled = requestedSetting;
+  updateEntryStatus(autoEntryEnabled);
+  settingsDialog.close();
+  showNotice(autoEntryEnabled ? "スマート自動入場を有効にしました。" : "スマート自動入場をオフにしました。");
 });
 
 if ("serviceWorker" in navigator) {

@@ -164,6 +164,8 @@
         font-weight: 800;
       }
       .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+      .live-pill.is-disabled { border-color: var(--line); color: var(--muted); }
+      .live-pill.is-disabled .live-dot { background: var(--muted); box-shadow: none; }
       .entry-main { margin: 27px 0 22px; }
       .entry-main .label { color: #c4d2bd; }
       .entry-title { margin: 9px 0 0; font-size: clamp(28px, 8vw, 36px); line-height: 1.28; letter-spacing: -.07em; }
@@ -314,6 +316,52 @@
         transition: opacity 180ms ease, transform 180ms ease;
       }
       .notice.is-visible { transform: translateY(0); opacity: 1; }
+
+      .settings-dialog {
+        width: min(calc(100% - 32px), 420px);
+        padding: 22px;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: var(--surface);
+        color: var(--text);
+      }
+      .settings-dialog::backdrop { background: rgb(0 0 0 / 65%); backdrop-filter: blur(4px); }
+      .settings-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+      .settings-header h2 { margin-top: 6px; font-size: 20px; }
+      .dialog-close {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--raised);
+        font-size: 22px;
+        cursor: pointer;
+      }
+      .settings-description { margin: 18px 0; color: #c0cabe; font-size: 13px; line-height: 1.7; }
+      .setting-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px;
+        border: 1px solid var(--line);
+        border-radius: 15px;
+        background: var(--raised);
+        cursor: pointer;
+      }
+      .setting-toggle strong, .setting-hint { display: block; }
+      .setting-toggle strong { font-size: 13px; }
+      .setting-hint { margin-top: 5px; color: var(--muted); font-size: 11px; }
+      .setting-toggle input { width: 20px; height: 20px; accent-color: var(--green); }
+      .settings-error { margin: 10px 0 0; color: #ffb4a9; font-size: 12px; }
+      .settings-error:empty { display: none; }
+      .settings-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+      .settings-actions button { padding: 10px 14px; border: 1px solid var(--line); border-radius: 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+      .secondary-button { background: var(--raised); }
+      .primary-button { border-color: var(--green) !important; background: var(--green); color: var(--bg); }
+      .settings-dialog button:focus-visible, .setting-toggle input:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 
       @media (min-width: 600px) {
         body { padding: 24px 0; }
