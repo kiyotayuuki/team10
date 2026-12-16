@@ -1,331 +1,241 @@
-const $ = (selector, root = document) => root.querySelector(selector);
-const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-}[char]));
+const app = document.querySelector("#app");
 
-let state = { visitors: [], vendors: [], tasks: [] };
-let toastTimer;
-let refreshTimer;
+app.innerHTML = `
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="PASSAGE ホーム">
+        <span class="brand-mark" aria-hidden="true">P</span> PASSAGE
+      </a>
+      <button class="icon-button" type="button" aria-label="お知らせ">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+          <path d="M10 21h4" />
+        </svg>
+      </button>
+    </header>
 
-const cachedTickets = () => {
-  try {
-    const stored = JSON.parse(localStorage.getItem("eventTickets") || "{}");
-    return stored && typeof stored === "object" ? stored : {};
-  } catch {
-    return {};
-  }
-};
+    <section class="welcome" aria-labelledby="welcome-title">
+      <div>
+        <p class="eyebrow">SATURDAY, OCT 18</p>
+        <h1 id="welcome-title">こんにちは、葵さん</h1>
+      </div>
+      <div class="avatar" aria-label="葵さん">葵</div>
+    </section>
 
-function cacheTicket(visitor) {
-  try {
-    const tickets = cachedTickets();
-    tickets[visitor.id] = { name: visitor.name, ticket: visitor.ticket };
-    localStorage.setItem("eventTickets", JSON.stringify(tickets));
-  } catch {
-    showToast("端末へのチケット保存に失敗しました");
-  }
-}
+    <section class="entry-card" aria-labelledby="entry-title">
+      <div class="entry-topline">
+        <span class="label">YOUR SMART ENTRY</span>
+        <span class="live-pill"><span class="live-dot" aria-hidden="true"></span>自動入場 ON</span>
+      </div>
+      <div class="entry-main">
+        <p class="label">チケット提示は必要ありません</p>
+        <h2 class="entry-title" id="entry-title">そのまま、<br /><span>入場ゲートへ。</span></h2>
+        <p class="entry-caption">会場に着いたら、立ち止まらずに通るだけ。入場認証の準備ができています。</p>
+      </div>
+      <div class="entry-footer">
+        <span class="verified">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="m5 12 4 4L19 6" />
+            <circle cx="12" cy="12" r="10" />
+          </svg>
+          本人確認済み
+        </span>
+        <button class="text-button" id="entry-settings" type="button">入場設定を見る →</button>
+      </div>
+    </section>
 
-async function api(path, options = {}) {
-  const response = await fetch(path, {
-    ...options,
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
-  });
-  let data;
-  try {
-    data = await response.json();
-  } catch {
-    throw new Error("サーバーから正しい応答を受け取れませんでした");
-  }
-  if (!response.ok) throw new Error(data.error || "処理に失敗しました");
-  return data;
-}
+    <section class="section" aria-labelledby="event-heading">
+      <div class="section-heading">
+        <h2 id="event-heading">今日のイベント</h2>
+        <a class="subtle-link" href="#event-details">詳細を見る →</a>
+      </div>
+      <article class="event-card" id="event-details">
+        <div class="event-row">
+          <div class="event-date" aria-label="10月18日"><span>OCT</span><span>18</span></div>
+          <div class="event-info">
+            <h3>GREENROOM FESTIVAL</h3>
+            <p>音楽とアートを楽しむ一日</p>
+          </div>
+          <span class="chevron" aria-hidden="true">›</span>
+        </div>
+        <div class="divider"></div>
+        <div class="event-meta">
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            開場 10:00
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+            横浜赤レンガ倉庫
+          </span>
+        </div>
+      </article>
+    </section>
 
-function showToast(message) {
-  const toast = $("#toast");
-  toast.textContent = message;
-  toast.classList.add("show");
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2800);
-}
+    <section class="section" aria-labelledby="guide-heading">
+      <div class="section-heading">
+        <h2 id="guide-heading">会場ガイド</h2>
+        <a class="subtle-link" href="#guide-heading">マップを見る →</a>
+      </div>
+      <div class="info-grid">
+        <article class="info-card">
+          <span class="info-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6" />
+            </svg>
+          </span>
+          <p>入場ゲート</p>
+          <strong>北ゲート A</strong>
+        </article>
+        <article class="info-card">
+          <span class="info-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M3 18h2l2-7h10l2 7h2M5 18v2m14-2v2M7 11l1-4h8l1 4M8 15h.01M16 15h.01" />
+            </svg>
+          </span>
+          <p>現在の混雑状況</p>
+          <strong class="crowd-status">スムーズ</strong>
+        </article>
+      </div>
+      <div class="venue-map-card" aria-label="GREENROOM FESTIVAL 会場マップ">
+        <div class="map-toolbar" role="group" aria-label="会場マップの表示切り替え">
+          <button class="map-filter" type="button" data-map-filter="all" aria-pressed="true">すべて</button>
+          <button class="map-filter" type="button" data-map-filter="food" aria-pressed="false">飲食・物販</button>
+          <button class="map-filter" type="button" data-map-filter="facility" aria-pressed="false">施設・ゲート</button>
+        </div>
+        <div class="venue-map" id="venue-map" role="group" aria-label="会場案内図。場所のマーカーを選択してください">
+          <svg class="venue-map-art" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
+            <path class="map-path" d="M-20 305 C85 300 107 222 190 229 S300 302 368 251 458 185 620 193" />
+            <path class="map-path-center" d="M-20 305 C85 300 107 222 190 229 S300 302 368 251 458 185 620 193" />
+            <path class="map-path" d="M286 -20 C273 72 317 111 298 181 S246 304 273 420" />
+            <path class="map-path-center" d="M286 -20 C273 72 317 111 298 181 S246 304 273 420" />
+            <path class="map-path" d="M55 92 C142 116 189 100 270 112 S416 123 560 78" />
+            <path class="map-path-center" d="M55 92 C142 116 189 100 270 112 S416 123 560 78" />
+            <path class="map-lawn" d="M42 132 Q84 111 134 135 L148 194 Q101 212 54 190Z" />
+            <path class="map-lawn" d="M394 280 Q448 250 519 279 L535 338 Q466 361 404 336Z" />
+            <path class="map-water" d="M0 0H114Q91 32 112 57T81 103H0Z" />
+            <path class="map-building" d="M377 25h141v74H377z" />
+            <path class="map-building-detail" d="M389 38h117v48H389zM401 25v74m25-74v74m25-74v74m25-74v74m25-74v74" />
+            <path class="map-building" d="M382 119h52v40h-52zM443 119h48v40h-48zM500 119h40v40h-40z" />
+            <path class="map-building-detail" d="M390 127h35v24h-35zM451 127h32v24h-32zM508 127h24v24h-24z" />
+            <path class="map-building" d="M65 252h82v40H65zM74 260h64v24H74z" />
+            <path class="map-building" d="M445 208h85v43h-85zM454 217h67v25h-67z" />
+            <circle class="map-tree" cx="172" cy="158" r="13" /><circle class="map-tree" cx="199" cy="177" r="10" />
+            <circle class="map-tree" cx="166" cy="193" r="9" /><circle class="map-tree" cx="498" cy="308" r="13" />
+            <circle class="map-tree" cx="469" cy="322" r="10" /><circle class="map-tree" cx="524" cy="332" r="9" />
+            <text class="map-label" x="395" y="58">MAIN STAGE</text>
+            <text class="map-label-small" x="394" y="71">メインステージ</text>
+            <text class="map-label" x="394" y="112">FOOD &amp; MARKET</text>
+            <text class="map-label-small" x="73" y="277">INFORMATION</text>
+            <text class="map-label-small" x="455" y="234">REST AREA</text>
+            <text class="map-label-small" x="73" y="165">GREEN PARK</text>
+            <text class="map-label-small" x="421" y="300">CHILL ZONE</text>
+            <text class="map-label-small" x="20" y="35">WATERFRONT</text>
+          </svg>
+          <button class="map-pin" type="button" style="left:25%;top:75%" data-category="facility" data-kind="gate" data-icon="↗" data-title="北ゲート A" data-description="入場口はこちらです。チケット確認後、会場内へお進みください。" aria-label="北ゲート A" aria-pressed="false">↗</button>
+          <button class="map-pin" type="button" style="left:69%;top:20%" data-category="facility" data-kind="facility" data-icon="♪" data-title="メインステージ" data-description="ライブパフォーマンス会場です。ステージ前は混雑する場合があります。" aria-label="メインステージ" aria-pressed="false">♪</button>
+          <button class="map-pin" type="button" style="left:69%;top:38%" data-category="food" data-kind="food" data-icon="食" data-title="フードエリア" data-description="フード・ドリンクの出店が並ぶエリアです。営業状況は会場スタッフにご確認ください。" aria-label="フードエリア" aria-pressed="false">食</button>
+          <button class="map-pin" type="button" style="left:79%;top:38%" data-category="food" data-kind="food" data-icon="買" data-title="マーケット" data-description="イベントグッズやアート作品を販売するマーケットエリアです。" aria-label="マーケット" aria-pressed="false">買</button>
+          <button class="map-pin" type="button" style="left:18%;top:69%" data-category="facility" data-kind="facility" data-icon="i" data-title="インフォメーション" data-description="会場案内や落とし物など、お困りの際はこちらへお越しください。" aria-label="インフォメーション" aria-pressed="false">i</button>
+          <button class="map-pin" type="button" style="left:80%;top:56%" data-category="facility" data-kind="facility" data-icon="休" data-title="休憩エリア" data-description="ステージから離れてゆっくり休めるエリアです。" aria-label="休憩エリア" aria-pressed="false">休</button>
+          <button class="map-pin" type="button" style="left:49%;top:54%" data-category="facility" data-kind="facility" data-icon="WC" data-title="お手洗い" data-description="会場中央の通路沿いにあります。案内表示に沿ってお進みください。" aria-label="お手洗い" aria-pressed="false">WC</button>
+          <button class="map-pin" type="button" style="left:84%;top:79%" data-category="facility" data-kind="facility" data-icon="●" data-title="チルアウトエリア" data-description="緑に囲まれた休憩スペースです。混雑時は譲り合ってご利用ください。" aria-label="チルアウトエリア" aria-pressed="false">●</button>
+          <div class="map-compass" aria-label="北"><span>N</span>↑</div>
+        </div>
+        <div class="map-details" id="map-details" aria-live="polite">
+          <span class="map-details-icon" id="map-details-icon" aria-hidden="true">⌖</span>
+          <div><h3 id="map-details-title">マップ上の場所を選択</h3><p id="map-details-description">マーカーをタップすると、場所の案内が表示されます。</p></div>
+        </div>
+        <p class="map-hint">※ 会場内の配置を示す案内図です。現地の案内表示もあわせてご確認ください。</p>
+      </div>
+    </section>
 
-function showModal(id) {
-  const modal = $(`#${id}`);
-  modal.hidden = false;
-  const firstInput = modal.querySelector("input:not([type=hidden])");
-  if (firstInput) firstInput.focus();
-}
+  <nav class="nav" aria-label="メインナビゲーション">
+    <a class="desktop-nav-brand" href="#" aria-label="PASSAGE ホーム">
+      <span class="brand-mark" aria-hidden="true">P</span><span>PASSAGE<small>EVENT GUIDE</small></span>
+    </a>
+    <a href="#" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z" />
+      </svg>ホーム
+    </a>
+    <a href="#event-details">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M16 3v4M8 3v4M3 10h18" />
+      </svg>イベント
+    </a>
+    <a href="#guide-heading">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Z" />
+        <path d="M9 3v15m6-12v15" />
+      </svg>マップ
+    </a>
+    <a href="#welcome-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </svg>マイページ
+    </a>
+    <div class="desktop-venue">
+      <strong>GREENROOM FESTIVAL</strong>
+      <span>横浜赤レンガ倉庫</span>
+      <span class="desktop-venue-state"><i></i>イベント開催中</span>
+    </div>
+  </nav>
+  </main>
+  <div class="notice" id="notice" role="status" aria-live="polite"></div>
+`;
 
-function closeModal(modal) {
-  modal.hidden = true;
-}
+const settingsButton = document.querySelector("#entry-settings");
+const notice = document.querySelector("#notice");
+let noticeTimeout;
 
-function setView(name) {
-  document.querySelectorAll(".nav-button").forEach(button => {
-    const active = button.dataset.view === name;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-current", active ? "page" : "false");
-  });
-  document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.id === name));
-  const activeButton = $(`.nav-button[data-view="${name}"]`);
-  if (activeButton) $("#page-title").textContent = activeButton.dataset.label;
-}
-
-function render() {
-  const entered = state.visitors.filter(visitor => visitor.status === "入場済み").length;
-  const open = state.vendors.filter(vendor => vendor.status === "営業中");
-  const averageWait = open.length
-    ? Math.round(open.reduce((sum, vendor) => sum + Number(vendor.waitMinutes), 0) / open.length)
-    : 0;
-  const completedTasks = state.tasks.filter(task => task.done).length;
-
-  $("#stat-visitors").textContent = String(entered);
-  $("#stat-ticket-total").textContent = `${state.visitors.length} 枚`;
-  $("#stat-vendors").textContent = `${open.length} / ${state.vendors.length}`;
-  $("#stat-wait").textContent = String(averageWait);
-  $("#stat-tasks").textContent = String(state.tasks.length - completedTasks);
-
-  renderMap();
-  renderVisitors();
-  renderVendors();
-  renderTasks();
-  renderActivity();
-  $("#ticket-cache").textContent = `この端末に保存済み：${Object.keys(cachedTickets()).length} 枚`;
-}
-
-function renderMap() {
-  const map = $("#map");
-  map.replaceChildren();
-  state.vendors.forEach(vendor => {
-    const dot = document.createElement("button");
-    const statusClass = vendor.status === "営業中"
-      ? (Number(vendor.waitMinutes) >= 8 ? "busy" : "")
-      : vendor.status === "準備中" ? "busy" : "closed";
-    dot.className = `map-dot ${statusClass}`;
-    dot.style.left = `${vendor.x}%`;
-    dot.style.top = `${vendor.y}%`;
-    dot.textContent = vendor.name;
-    dot.title = `${vendor.name}：${vendor.status} ・ 待ち ${vendor.waitMinutes} 分`;
-    dot.setAttribute("aria-label", dot.title);
-    dot.addEventListener("click", () => showToast(dot.title));
-    map.append(dot);
-  });
-}
-
-function renderVisitors() {
-  const query = $("#visitor-search").value.trim().toLocaleLowerCase();
-  const visitors = state.visitors.filter(visitor =>
-    `${visitor.name} ${visitor.email} ${visitor.ticket}`.toLocaleLowerCase().includes(query)
-  );
-  $("#visitor-rows").innerHTML = visitors.length ? visitors.map(visitor => {
-    const entered = visitor.status === "入場済み";
-    return `<tr>
-      <td><span class="guest-name">${escapeHtml(visitor.name)}</span></td>
-      <td>${escapeHtml(visitor.email)}</td>
-      <td><span class="ticket-code">${escapeHtml(visitor.ticket)}</span></td>
-      <td><span class="status ${entered ? "" : "wait"}">${escapeHtml(visitor.status)}</span></td>
-      <td><div class="row-actions">
-        <button class="small-button ticket-button" type="button" data-id="${escapeHtml(visitor.id)}">チケット表示</button>
-        <button class="small-button enter-button" type="button" data-id="${escapeHtml(visitor.id)}" ${entered ? "disabled" : ""}>${entered ? "入場済み" : "入場処理"}</button>
-      </div></td>
-    </tr>`;
-  }).join("") : '<tr><td class="empty" colspan="5">該当する来場者はいません</td></tr>';
-}
-
-function renderVendors() {
-  const filter = $("#vendor-filter").value;
-  const vendors = state.vendors.filter(vendor => !filter || vendor.category === filter);
-  $("#vendor-grid").innerHTML = vendors.length ? vendors.map(vendor => {
-    const statusClass = vendor.status === "営業中" ? "" : vendor.status === "準備中" ? "wait" : "off";
-    return `<article class="vendor-card">
-      <div class="vendor-card-head"><div><h3>${escapeHtml(vendor.name)}</h3><span class="status ${statusClass}">${escapeHtml(vendor.status)}</span></div>
-      <button class="small-button edit-vendor" type="button" data-id="${escapeHtml(vendor.id)}">編集</button></div>
-      <div class="vendor-meta">カテゴリー：<span>${escapeHtml(vendor.category)}</span><br>メニュー：<span>${escapeHtml(vendor.menu)}</span><br>待ち時間：<span>${Number(vendor.waitMinutes)} 分</span></div>
-      <div class="vendor-bottom"><span>会場マップに表示中</span><strong>${vendor.status === "営業中" ? `約 ${Number(vendor.waitMinutes)} 分` : ""}</strong></div>
-    </article>`;
-  }).join("") : '<div class="empty">該当する模擬店がありません</div>';
-}
-
-function renderTasks() {
-  const done = state.tasks.filter(task => task.done).length;
-  const total = state.tasks.length;
-  const percentage = total ? Math.round(done / total * 100) : 0;
-  $("#task-summary").innerHTML = `<span>${done} / ${total} 件完了</span><span class="progress-track" aria-label="完了率 ${percentage}%"><span class="progress-fill" style="width:${percentage}%"></span></span><span>${percentage}%</span>`;
-  $("#task-list").innerHTML = state.tasks.map(task => `<label class="task-row">
-    <input type="checkbox" data-id="${escapeHtml(task.id)}" ${task.done ? "checked" : ""}>
-    <span class="task-copy ${task.done ? "done" : ""}">${escapeHtml(task.title)}</span>
-    <span class="task-team">${escapeHtml(task.team)}</span>
-  </label>`).join("") || '<div class="panel empty">タスクはありません</div>';
-}
-
-function renderActivity() {
-  const items = [
-    ...state.visitors.slice(-2).reverse().map(visitor => ({
-      icon: "♙", title: `${visitor.name} さんのチケット`, sub: `${visitor.status} ・ ${visitor.ticket}`
-    })),
-    ...state.vendors.slice(0, 2).map(vendor => ({
-      icon: "▤", title: `${vendor.name} の営業状況`, sub: `${vendor.status} ・ 待ち ${vendor.waitMinutes} 分`
-    }))
-  ].slice(0, 4);
-  $("#activity").innerHTML = items.map(item => `<div class="activity-item">
-    <span class="activity-mark" aria-hidden="true">${item.icon}</span>
-    <div><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.sub)}</small></div>
-  </div>`).join("") || '<div class="activity-empty">更新情報はありません</div>';
-}
-
-async function refresh() {
-  const connection = $("#connection");
-  try {
-    state = await api("/api/state");
-    state.visitors.forEach(cacheTicket);
-    connection.innerHTML = "<i></i>接続中";
-    connection.classList.remove("offline");
-    render();
-  } catch (error) {
-    connection.innerHTML = "<i></i>オフライン";
-    connection.classList.add("offline");
-    if (!state.visitors.length && !state.vendors.length && !state.tasks.length) {
-      showToast(error.message);
-    }
-  }
-}
-
-function editVendor(id) {
-  const vendor = state.vendors.find(item => item.id === id);
-  if (!vendor) return;
-  const form = $("#vendor-form");
-  form.elements.id.value = vendor.id;
-  for (const key of ["name", "category", "status", "menu", "waitMinutes", "x", "y"]) {
-    form.elements[key].value = vendor[key];
-  }
-  $("#vendor-modal-title").textContent = "模擬店を編集";
-  showModal("vendor-modal");
-}
-
-document.querySelectorAll(".nav-button").forEach(button => {
-  button.addEventListener("click", () => setView(button.dataset.view));
-});
-document.querySelectorAll("[data-go]").forEach(button => {
-  button.addEventListener("click", () => setView(button.dataset.go));
-});
-$("#new-visitor").addEventListener("click", () => showModal("visitor-modal"));
-$("#new-vendor").addEventListener("click", () => {
-  $("#vendor-form").reset();
-  $("#vendor-form").elements.id.value = "";
-  $("#vendor-modal-title").textContent = "模擬店を登録";
-  showModal("vendor-modal");
-});
-document.querySelectorAll(".cancel").forEach(button => {
-  button.addEventListener("click", () => closeModal(button.closest(".modal-backdrop")));
-});
-document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
-  backdrop.addEventListener("click", event => {
-    if (event.target === backdrop) closeModal(backdrop);
-  });
-});
-$("#visitor-search").addEventListener("input", renderVisitors);
-$("#vendor-filter").addEventListener("change", renderVendors);
-
-$("#visitor-rows").addEventListener("click", async event => {
-  const button = event.target.closest("button");
-  if (!button) return;
-  const id = button.dataset.id;
-  if (button.classList.contains("ticket-button")) {
-    const ticket = cachedTickets()[id];
-    if (!ticket) {
-      showToast("この端末にチケットが保存されていません");
-      return;
-    }
-    $("#ticket-owner").textContent = ticket.name;
-    $("#ticket-number").textContent = ticket.ticket;
-    showModal("ticket-modal");
-  }
-  if (button.classList.contains("enter-button")) {
-    button.disabled = true;
-    try {
-      await api(`/api/entry/${encodeURIComponent(id)}`, { method: "POST" });
-      await refresh();
-      showToast("入場を記録しました");
-    } catch (error) {
-      showToast(error.message);
-      button.disabled = false;
-    }
-  }
+settingsButton.addEventListener("click", () => {
+  notice.textContent = "自動入場は有効です。本人確認も完了しています。";
+  notice.classList.add("is-visible");
+  window.clearTimeout(noticeTimeout);
+  noticeTimeout = window.setTimeout(() => {
+    notice.classList.remove("is-visible");
+  }, 2800);
 });
 
-$("#vendor-grid").addEventListener("click", event => {
-  const button = event.target.closest(".edit-vendor");
-  if (button) editVendor(button.dataset.id);
-});
+const mapPins = [...document.querySelectorAll(".map-pin")];
+const mapDetailsTitle = document.querySelector("#map-details-title");
+const mapDetailsDescription = document.querySelector("#map-details-description");
+const mapDetailsIcon = document.querySelector("#map-details-icon");
 
-$("#task-list").addEventListener("change", async event => {
-  const checkbox = event.target.closest("input[type=checkbox]");
-  if (!checkbox) return;
-  checkbox.disabled = true;
-  try {
-    await api(`/api/tasks/${encodeURIComponent(checkbox.dataset.id)}`, { method: "POST" });
-    await refresh();
-  } catch (error) {
-    checkbox.checked = !checkbox.checked;
-    checkbox.disabled = false;
-    showToast(error.message);
-  }
-});
-
-$("#visitor-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const button = $("button.primary", form);
-  button.disabled = true;
-  try {
-    const visitor = await api("/api/visitors", {
-      method: "POST",
-      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+document.querySelectorAll(".map-filter").forEach((filter) => {
+  filter.addEventListener("click", () => {
+    const category = filter.dataset.mapFilter;
+    const selectedPin = mapPins.find((pin) => pin.getAttribute("aria-pressed") === "true");
+    document.querySelectorAll(".map-filter").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button === filter));
     });
-    cacheTicket(visitor);
-    form.reset();
-    closeModal($("#visitor-modal"));
-    await refresh();
-    showToast(`チケット ${visitor.ticket} を発行しました`);
-  } catch (error) {
-    showToast(error.message);
-  } finally {
-    button.disabled = false;
-  }
-});
-
-$("#vendor-form").addEventListener("submit", async event => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  const data = Object.fromEntries(new FormData(form));
-  const id = data.id;
-  delete data.id;
-  for (const key of ["waitMinutes", "x", "y"]) data[key] = Number(data[key]);
-  const button = $("button.primary", form);
-  button.disabled = true;
-  try {
-    await api(id ? `/api/vendors/${encodeURIComponent(id)}` : "/api/vendors", {
-      method: id ? "PUT" : "POST",
-      body: JSON.stringify(data)
+    mapPins.forEach((pin) => {
+      pin.hidden = category !== "all" && pin.dataset.category !== category;
+      if (pin.hidden) pin.setAttribute("aria-pressed", "false");
     });
-    closeModal($("#vendor-modal"));
-    await refresh();
-    showToast("模擬店情報を保存しました");
-  } catch (error) {
-    showToast(error.message);
-  } finally {
-    button.disabled = false;
-  }
+
+    if (selectedPin?.hidden) {
+      mapDetailsTitle.textContent = "マップ上の場所を選択";
+      mapDetailsDescription.textContent = "マーカーをタップすると、場所の案内が表示されます。";
+      mapDetailsIcon.textContent = "⌖";
+    }
+  });
 });
 
-$("#today-date").textContent = new Intl.DateTimeFormat("ja-JP", {
-  year: "numeric", month: "long", day: "numeric", weekday: "short"
-}).format(new Date());
-window.addEventListener("online", refresh);
-window.addEventListener("offline", () => {
-  $("#connection").innerHTML = "<i></i>オフライン";
-  $("#connection").classList.add("offline");
+mapPins.forEach((pin) => {
+  pin.addEventListener("click", () => {
+    mapPins.forEach((item) => item.setAttribute("aria-pressed", String(item === pin)));
+    mapDetailsIcon.textContent = pin.dataset.icon;
+    mapDetailsTitle.textContent = pin.dataset.title;
+    mapDetailsDescription.textContent = pin.dataset.description;
+  });
 });
-refresh();
-refreshTimer = window.setInterval(refresh, 2000);
-window.addEventListener("beforeunload", () => window.clearInterval(refreshTimer));
