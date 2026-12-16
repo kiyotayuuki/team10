@@ -44,6 +44,41 @@ app.innerHTML = `
       </div>
     </section>
 
+    <section class="section" aria-labelledby="attendee-status-heading">
+      <div class="section-heading">
+        <h2 id="attendee-status-heading">来場者ステータス</h2>
+        <span class="status-progress" id="status-progress">STEP 2 / 4</span>
+      </div>
+      <article class="status-card">
+        <div class="status-current">
+          <div>
+            <p class="label">現在の状態</p>
+            <strong class="status-chip" id="attendee-status" aria-live="polite"></strong>
+          </div>
+          <p class="status-description" id="status-description"></p>
+        </div>
+        <ol class="status-steps" id="status-steps" aria-label="来場ステータスの進行状況">
+          <li data-status="unverified">未確認</li>
+          <li data-status="waiting">入場待ち</li>
+          <li data-status="entered">入場済み</li>
+          <li data-status="exited">退場済み</li>
+        </ol>
+        <div class="status-controls">
+          <label for="status-select">状態を更新</label>
+          <div class="status-update-row">
+            <select id="status-select">
+              <option value="unverified">未確認</option>
+              <option value="waiting">入場待ち</option>
+              <option value="entered">入場済み</option>
+              <option value="exited">退場済み</option>
+            </select>
+            <button class="status-save-button" id="status-save" type="button">保存</button>
+          </div>
+          <p class="status-error" id="status-error" role="alert"></p>
+        </div>
+      </article>
+    </section>
+
     <section class="section" aria-labelledby="event-heading">
       <div class="section-heading">
         <h2 id="event-heading">今日のイベント</h2>
@@ -136,13 +171,75 @@ app.innerHTML = `
 
 const settingsButton = document.querySelector("#entry-settings");
 const notice = document.querySelector("#notice");
+const attendeeStatus = document.querySelector("#attendee-status");
+const statusDescription = document.querySelector("#status-description");
+const statusProgress = document.querySelector("#status-progress");
+const statusSelect = document.querySelector("#status-select");
+const statusError = document.querySelector("#status-error");
+const statusSteps = [...document.querySelectorAll("#status-steps li")];
+const attendeeStatuses = [
+  { value: "unverified", label: "未確認", description: "入場前の確認が完了していません。" },
+  { value: "waiting", label: "入場待ち", description: "入場準備ができています。ゲートへお進みください。" },
+  { value: "entered", label: "入場済み", description: "会場への入場が完了しています。" },
+  { value: "exited", label: "退場済み", description: "会場を退出した状態です。" },
+];
 let noticeTimeout;
 
-settingsButton.addEventListener("click", () => {
-  notice.textContent = "自動入場は有効です。本人確認も完了しています。";
+function showNotice(message) {
+  notice.textContent = message;
   notice.classList.add("is-visible");
   window.clearTimeout(noticeTimeout);
   noticeTimeout = window.setTimeout(() => {
     notice.classList.remove("is-visible");
   }, 2800);
+}
+
+settingsButton.addEventListener("click", () => {
+  showNotice("自動入場は有効です。本人確認も完了しています。");
+});
+
+let currentAttendeeStatus = "waiting";
+try {
+  const savedStatus = window.localStorage.getItem("passage-attendee-status");
+  if (attendeeStatuses.some((status) => status.value === savedStatus)) {
+    currentAttendeeStatus = savedStatus;
+  }
+} catch {
+  showNotice("保存済みの来場者ステータスを読み込めません。入場待ちとして表示しています。");
+}
+
+function renderAttendeeStatus() {
+  const currentIndex = attendeeStatuses.findIndex((status) => status.value === currentAttendeeStatus);
+  const status = attendeeStatuses[currentIndex];
+  attendeeStatus.textContent = status.label;
+  attendeeStatus.className = `status-chip status-${status.value}`;
+  statusDescription.textContent = status.description;
+  statusProgress.textContent = `STEP ${currentIndex + 1} / ${attendeeStatuses.length}`;
+  statusSelect.value = status.value;
+  statusSteps.forEach((step, index) => {
+    step.classList.toggle("is-complete", index < currentIndex);
+    step.classList.toggle("is-current", index === currentIndex);
+  });
+}
+
+renderAttendeeStatus();
+
+document.querySelector("#status-save").addEventListener("click", () => {
+  const requestedStatus = statusSelect.value;
+  if (!attendeeStatuses.some((status) => status.value === requestedStatus)) {
+    statusError.textContent = "有効なステータスを選択してください。";
+    return;
+  }
+
+  try {
+    window.localStorage.setItem("passage-attendee-status", requestedStatus);
+  } catch {
+    statusError.textContent = "ステータスを保存できませんでした。ブラウザーの保存領域を確認してください。";
+    return;
+  }
+
+  currentAttendeeStatus = requestedStatus;
+  statusError.textContent = "";
+  renderAttendeeStatus();
+  showNotice(`来場者ステータスを「${attendeeStatuses.find((status) => status.value === requestedStatus).label}」に更新しました。`);
 });
