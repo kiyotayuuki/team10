@@ -227,3 +227,38 @@ if ("serviceWorker" in navigator) {
     });
   });
 }
+
+const mapPins = [...document.querySelectorAll(".map-pin")];
+const mapFilters = [...document.querySelectorAll(".map-filter")];
+const mapDetailsTitle = document.querySelector("#map-details-title");
+const mapDetailsDescription = document.querySelector("#map-details-description");
+const mapDetailsIcon = document.querySelector("#map-details-icon");
+
+mapFilters.forEach((filter) => {
+  filter.addEventListener("click", () => {
+    const category = filter.dataset.mapFilter;
+    const selectedPin = mapPins.find((pin) => pin.getAttribute("aria-pressed") === "true");
+    mapFilters.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button === filter));
+    });
+    mapPins.forEach((pin) => {
+      pin.hidden = category !== "all" && pin.dataset.category !== category;
+      if (pin.hidden) pin.setAttribute("aria-pressed", "false");
+    });
+
+    if (selectedPin?.hidden) {
+      mapDetailsTitle.textContent = "マップ上の場所を選択";
+      mapDetailsDescription.textContent = "マーカーをタップすると、場所の案内が表示されます。";
+      mapDetailsIcon.textContent = "⌖";
+    }
+  });
+});
+
+mapPins.forEach((pin) => {
+  pin.addEventListener("click", () => {
+    mapPins.forEach((item) => item.setAttribute("aria-pressed", String(item === pin)));
+    mapDetailsIcon.textContent = pin.dataset.icon;
+    mapDetailsTitle.textContent = pin.dataset.title;
+    mapDetailsDescription.textContent = pin.dataset.description;
+  });
+});
