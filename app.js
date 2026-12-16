@@ -31,6 +31,7 @@ app.innerHTML = `
         <p class="label">チケット提示は必要ありません</p>
         <h2 class="entry-title" id="entry-title">そのまま、<br /><span>入場ゲートへ。</span></h2>
         <p class="entry-caption">会場に着いたら、立ち止まらずに通るだけ。入場認証の準備ができています。</p>
+        <button class="ticket-button" id="show-ticket" type="button">電波が悪いときのチケットを表示 <span aria-hidden="true">→</span></button>
       </div>
       <div class="entry-footer">
         <span class="verified">
@@ -156,6 +157,24 @@ app.innerHTML = `
       </div>
     </section>
 
+  <dialog class="ticket-dialog" id="ticket-dialog" aria-labelledby="ticket-dialog-title">
+    <div class="ticket-dialog-header">
+      <div>
+        <p class="label">OFFLINE TICKET</p>
+        <h2 id="ticket-dialog-title">入場チケット</h2>
+      </div>
+      <button class="ticket-close" id="close-ticket" type="button" aria-label="チケットを閉じる">×</button>
+    </div>
+    <div class="ticket-details">
+      <p class="ticket-event">GREENROOM FESTIVAL</p>
+      <p class="ticket-date">10月18日（土）・開場 10:00</p>
+      <div class="ticket-code-label">この端末に保存されたチケットコード</div>
+      <code class="ticket-code" id="ticket-code"></code>
+      <p class="ticket-cache-status" id="ticket-cache-status" role="status"></p>
+    </div>
+    <p class="ticket-demo-note">デモ表示です。実際の入場認証には利用できません。</p>
+  </dialog>
+
   <nav class="nav" aria-label="メインナビゲーション">
     <a class="desktop-nav-brand" href="#" aria-label="PASSAGE ホーム">
       <span class="brand-mark" aria-hidden="true">P</span><span>PASSAGE<small>EVENT GUIDE</small></span>
@@ -194,8 +213,60 @@ app.innerHTML = `
 `;
 
 const settingsButton = document.querySelector("#entry-settings");
+const ticketButton = document.querySelector("#show-ticket");
+const ticketDialog = document.querySelector("#ticket-dialog");
+const ticketCode = document.querySelector("#ticket-code");
+const ticketCacheStatus = document.querySelector("#ticket-cache-status");
+const closeTicketButton = document.querySelector("#close-ticket");
 const notice = document.querySelector("#notice");
 let noticeTimeout;
+
+const ticketStorageKey = "passage.offline-ticket";
+let offlineTicket;
+let ticketSaved = false;
+
+try {
+  const savedTicket = localStorage.getItem(ticketStorageKey);
+  if (savedTicket) {
+    try {
+      const parsedTicket = JSON.parse(savedTicket);
+      if (typeof parsedTicket.code === "string" && parsedTicket.code.startsWith("PG-DEMO-")) {
+        offlineTicket = parsedTicket;
+        ticketSaved = true;
+      }
+    } catch (error) {
+      console.warn("The saved offline ticket could not be read and will be replaced.", error);
+    }
+  }
+  if (!offlineTicket) {
+    const randomPart = window.crypto && typeof window.crypto.randomUUID === "function"
+      ? window.crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()
+      : Math.random().toString(36).slice(2, 14).toUpperCase();
+    offlineTicket = { code: `PG-DEMO-${randomPart}` };
+    localStorage.setItem(ticketStorageKey, JSON.stringify(offlineTicket));
+    ticketSaved = true;
+  }
+} catch (error) {
+  offlineTicket = { code: "PG-DEMO-NOT-SAVED" };
+  console.error("Could not save the offline ticket on this device.", error);
+}
+
+ticketCode.textContent = offlineTicket.code;
+ticketCacheStatus.textContent = ticketSaved
+  ? "このチケットはこの端末に保存されています。"
+  : "端末への保存に失敗しました。オンライン接続中に再読み込みしてください。";
+
+ticketButton.addEventListener("click", () => {
+  ticketDialog.showModal();
+});
+
+closeTicketButton.addEventListener("click", () => {
+  ticketDialog.close();
+});
+
+ticketDialog.addEventListener("click", (event) => {
+  if (event.target === ticketDialog) ticketDialog.close();
+});
 
 settingsButton.addEventListener("click", () => {
   notice.textContent = "自動入場は有効です。本人確認も完了しています。";
@@ -206,6 +277,15 @@ settingsButton.addEventListener("click", () => {
   }, 2800);
 });
 
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+      console.error("Could not enable offline app support.", error);
+      notice.textContent = "オフライン表示の準備に失敗しました。オンライン接続を確認してください。";
+      notice.classList.add("is-visible");
+    });
+  });
+}
 const mapPins = [...document.querySelectorAll(".map-pin")];
 const mapDetailsTitle = document.querySelector("#map-details-title");
 const mapDetailsDescription = document.querySelector("#map-details-description");

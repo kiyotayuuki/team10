@@ -163,6 +163,113 @@
         font-size: 11px;
         font-weight: 800;
       }
+      .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+      .entry-main { margin: 27px 0 22px; }
+      .entry-main .label { color: #c4d2bd; }
+      .entry-title { margin: 9px 0 0; font-size: clamp(28px, 8vw, 36px); line-height: 1.28; letter-spacing: -.07em; }
+      .entry-title span { color: var(--green); }
+      .entry-caption { max-width: 260px; margin: 9px 0 0; color: #c0cabe; font-size: 13px; line-height: 1.7; }
+      .ticket-button {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 17px;
+        padding: 12px 14px;
+        border: 1px solid rgb(183 243 107 / 30%);
+        border-radius: 12px;
+        background: rgb(16 24 18 / 40%);
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .ticket-dialog {
+        width: min(420px, calc(100% - 32px));
+        padding: 22px;
+        border: 1px solid #435b34;
+        border-radius: 22px;
+        background: var(--surface);
+        color: var(--text);
+      }
+      .ticket-dialog::backdrop { background: rgb(5 9 6 / 78%); backdrop-filter: blur(5px); }
+      .ticket-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; }
+      .ticket-dialog-header h2 { margin-top: 6px; font-size: 21px; }
+      .ticket-close {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 50%;
+        background: var(--raised);
+        font-size: 23px;
+        cursor: pointer;
+      }
+      .ticket-details {
+        margin-top: 20px;
+        padding: 20px;
+        border: 1px dashed #536447;
+        border-radius: 16px;
+        background: #141d16;
+        text-align: center;
+      }
+      .ticket-event { margin: 0; font-size: 16px; font-weight: 800; }
+      .ticket-date { margin: 7px 0 20px; color: var(--muted); font-size: 12px; }
+      .ticket-code-label { color: var(--muted); font-size: 11px; }
+      .ticket-code {
+        display: block;
+        margin-top: 8px;
+        color: var(--green);
+        font-size: clamp(18px, 5vw, 23px);
+        font-weight: 800;
+        letter-spacing: .08em;
+        overflow-wrap: anywhere;
+      }
+      .ticket-cache-status { margin: 14px 0 0; color: #c4d2bd; font-size: 11px; line-height: 1.6; }
+      .ticket-demo-note { margin: 14px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; text-align: center; }
+      .entry-footer { gap: 8px; padding-top: 15px; border-top: 1px solid rgb(224 242 215 / 14%); }
+      .verified { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; }
+      .verified svg { width: 17px; height: 17px; color: var(--green); }
+      .text-button { padding: 8px 0 8px 8px; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+
+      .section { margin-top: 27px; }
+      .section-heading { margin-bottom: 13px; }
+      h2 { margin: 0; font-size: 16px; letter-spacing: -.03em; }
+      .subtle-link { color: var(--muted); font-size: 12px; }
+      .event-card, .info-card { border: 1px solid var(--line); border-radius: 19px; background: var(--surface); }
+      .event-card { padding: 16px; }
+      .event-row { justify-content: flex-start; gap: 13px; }
+      .event-date {
+        display: grid;
+        width: 49px;
+        height: 53px;
+        flex: 0 0 auto;
+        place-content: center;
+        border-radius: 14px;
+        background: var(--green-dark);
+        color: var(--green);
+        text-align: center;
+      }
+      .event-date span:first-child { font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+      .event-date span:last-child { font-size: 20px; font-weight: 800; line-height: 1.1; }
+      .event-info { min-width: 0; flex: 1; }
+      .event-info h3 { overflow: hidden; margin: 0 0 5px; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+      .event-info p { margin: 0; color: var(--muted); font-size: 11px; }
+      .chevron { color: var(--muted); font-size: 21px; }
+      .divider { height: 1px; margin: 15px 0; background: var(--line); }
+      .event-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; color: #c3cdc2; font-size: 11px; }
+      .event-meta span { display: inline-flex; align-items: center; gap: 5px; }
+      .event-meta svg { width: 14px; height: 14px; color: var(--muted); }
+
+      .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .info-card { min-height: 133px; padding: 15px; }
+      .info-icon { display: grid; width: 32px; height: 32px; margin-bottom: 15px; place-items: center; border-radius: 10px; background: var(--raised); color: var(--green); }
+      .info-icon svg { width: 17px; height: 17px; }
+      .info-card p { margin: 0 0 6px; color: var(--muted); font-size: 11px; }
+      .info-card strong { font-size: 15px; letter-spacing: -.03em; }
+      .crowd-status { display: inline-flex; align-items: center; gap: 6px; }
+      .crowd-status::before { width: 7px; height: 7px; border-radius: 50%; background: var(--green); content: ""; }
       .map-compass span { font-size: 8px; }
       .map-details { display: flex; align-items: flex-start; gap: 11px; min-height: 76px; padding: 14px 16px 15px; }
       .map-details-icon { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 11px; background: var(--green-dark); color: var(--green); font-size: 15px; }
