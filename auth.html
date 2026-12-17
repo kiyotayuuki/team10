@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101812" />
+    <title>PASSAGE — アカウント</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101812;
+        --surface: #19231c;
+        --text: #f3f5ef;
+        --muted: #9aa79b;
+        --green: #b7f36b;
+        --line: #2b382d;
+        font-family: Inter, "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body {
+        display: grid;
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        padding: 24px;
+        place-items: center;
+        background: radial-gradient(ellipse at 85% 0%, rgb(91 127 54 / 16%), transparent 34rem), var(--bg);
+        color: var(--text);
+      }
+      button, input { font: inherit; }
+      .auth-card {
+        width: min(100%, 440px);
+        padding: 28px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background: var(--surface);
+        box-shadow: 0 24px 80px rgb(0 0 0 / 22%);
+      }
+      .brand { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 800; letter-spacing: .13em; }
+      .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 10px; background: var(--green); color: var(--bg); }
+      h1 { margin: 25px 0 8px; font-size: 25px; letter-spacing: -.05em; }
+      .intro, .prototype-note { color: var(--muted); font-size: 13px; line-height: 1.7; }
+      .prototype-note { margin: 15px 0 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; font-size: 11px; }
+      .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 22px 0 18px; padding: 5px; border-radius: 13px; background: #111a13; }
+      .tabs button { padding: 10px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
+      .tabs button[aria-pressed="true"] { background: #2b382d; color: var(--text); font-weight: 700; }
+      .auth-form { display: grid; gap: 13px; }
+      .auth-form[hidden] { display: none; }
+      .field { display: grid; gap: 7px; color: #c3cdc2; font-size: 12px; }
+      .field input { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 10px; outline: none; background: #111a13; color: var(--text); }
+      .field input:focus-visible { border-color: var(--green); outline: 2px solid rgb(183 243 107 / 30%); }
+      .submit-button { min-height: 46px; margin-top: 4px; border: 0; border-radius: 11px; background: var(--green); color: #172114; font-weight: 800; cursor: pointer; }
+      .submit-button:disabled { cursor: wait; opacity: .65; }
+      .message { min-height: 1.5em; margin: 14px 0 0; color: #ffb1a9; font-size: 12px; line-height: 1.6; }
+      .message[data-type="success"] { color: var(--green); }
+      @media (max-width: 420px) { body { padding: 16px; } .auth-card { padding: 22px; } }
+    </style>
+  </head>
+  <body>
+    <main class="auth-card">
+      <a class="brand" href="./auth.html" aria-label="PASSAGE">
+        <span class="brand-mark" aria-hidden="true">P</span> PASSAGE
+      </a>
+      <h1>アカウントでログイン</h1>
+      <p class="intro">まずはアカウントを作成してください。チケットIDはログイン後に登録できます。</p>
+      <p class="prototype-note">この試作ではアカウント情報をこのブラウザー内に保存します。別の端末とは共有されず、本番利用にはFirebase Authenticationなどのサーバー認証が必要です。</p>
+
+      <div class="tabs" role="group" aria-label="アカウント操作">
+        <button type="button" data-mode="register" aria-pressed="true">新規登録</button>
+        <button type="button" data-mode="login" aria-pressed="false">ログイン</button>
+      </div>
+
+      <form id="register-form" class="auth-form">
+        <label class="field">
+          お名前
+          <input name="name" autocomplete="name" maxlength="30" required />
+        </label>
+        <label class="field">
+          メールアドレス
+          <input name="email" type="email" autocomplete="email" maxlength="254" required />
+        </label>
+        <label class="field">
+          パスワード
+          <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+        </label>
+        <label class="field">
+          パスワード（確認）
+          <input name="passwordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128" required />
+        </label>
+        <button class="submit-button" type="submit">アカウントを作成</button>
+      </form>
+
+      <form id="login-form" class="auth-form" hidden>
+        <label class="field">
+          メールアドレス
+          <input name="email" type="email" autocomplete="email" maxlength="254" required />
+        </label>
+        <label class="field">
+          パスワード
+          <input name="password" type="password" autocomplete="current-password" maxlength="128" required />
+        </label>
+        <button class="submit-button" type="submit">ログイン</button>
+      </form>
+      <p id="auth-message" class="message" role="status" aria-live="polite"></p>
+    </main>
+    <script src="./venue-store.js" defer></script>
+    <script src="./auth-store.js" defer></script>
+    <script src="./auth.js" defer></script>
+  </body>
+</html>

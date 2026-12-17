@@ -54,6 +54,7 @@
       }
 
       .topbar { margin-bottom: 30px; }
+      .topbar-actions { display: flex; align-items: center; gap: 7px; }
       .brand { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 800; letter-spacing: .13em; }
       .brand-mark {
         display: grid;
@@ -127,6 +128,7 @@
       .verified { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; }
       .verified svg { width: 17px; height: 17px; color: var(--green); }
       .text-button { padding: 8px 0 8px 8px; border: 0; background: transparent; color: var(--green); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+      .logout-button { padding: 8px 0; border: 0; background: transparent; color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; white-space: nowrap; }
 
       .section { margin-top: 27px; }
       .section-heading { margin-bottom: 13px; }
@@ -151,6 +153,26 @@
       .event-info { min-width: 0; flex: 1; }
       .event-info h3 { overflow: hidden; margin: 0 0 5px; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
       .event-info p { margin: 0; color: var(--muted); font-size: 11px; }
+      .other-events-disclosure { margin-top: 12px; }
+      .other-events-disclosure summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 13px 15px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 700;
+        list-style: none;
+        cursor: pointer;
+      }
+      .other-events-disclosure summary::-webkit-details-marker { display: none; }
+      .other-events-disclosure summary::after { color: var(--green); content: "+"; font-size: 18px; }
+      .other-events-disclosure[open] summary::after { content: "−"; }
+      .other-events-disclosure summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+      .other-event-list { display: grid; gap: 12px; margin-top: 12px; }
       .chevron { color: var(--muted); font-size: 21px; }
       .divider { height: 1px; margin: 15px 0; background: var(--line); }
       .event-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; color: #c3cdc2; font-size: 11px; }
@@ -165,7 +187,31 @@
       .info-card strong { font-size: 15px; letter-spacing: -.03em; }
       .crowd-status { display: inline-flex; align-items: center; gap: 6px; }
       .crowd-status::before { width: 7px; height: 7px; border-radius: 50%; background: var(--green); content: ""; }
-
+      .crowd-live-indicator { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+      .crowd-live-indicator span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 10px currentColor; }
+      .crowd-guidance { padding: 18px; border-color: #42633b; }
+      .crowd-guidance[data-level="やや混雑"] { border-color: #8c7535; }
+      .crowd-guidance[data-level="混雑"] { border-color: #9c5735; }
+      .crowd-guidance[data-level="入場制限中"] { border-color: #a94848; }
+      .crowd-guidance-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+      .crowd-guidance-top .label { margin: 0 0 6px; }
+      .crowd-guidance-top h3 { margin: 0; font-size: 22px; }
+      .crowd-wait { display: grid; justify-items: end; gap: 2px; margin: 0; color: var(--muted); font-size: 11px; }
+      .crowd-wait strong { color: var(--text); font-size: 19px; }
+      .crowd-guidance-message { margin: 16px 0 10px; font-size: 14px; line-height: 1.7; }
+      .crowd-updated, .crowd-disclaimer { margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+      .map-section { scroll-margin-top: 20px; }
+      .map-label { color: var(--muted); font-size: 10px; letter-spacing: .08em; }
+      .map-card { padding: 10px; }
+      .venue-map-graphic { display: block; width: 100%; height: auto; border-radius: 17px; }
+      .map-north-label { fill: #b7c3b2; font-family: sans-serif; font-size: 9px; font-weight: 700; }
+      .map-gate-label { fill: #172114; font-family: sans-serif; font-size: 12px; font-weight: 800; }
+      .map-gate-small { fill: #d3ddce; font-family: sans-serif; font-size: 9px; font-weight: 700; }
+      .map-zone-label { fill: #f3f5ef; font-family: sans-serif; font-size: 11px; font-weight: 800; letter-spacing: .08em; }
+      .map-zone-sub { fill: #c3cdc2; font-family: sans-serif; font-size: 10px; font-weight: 600; }
+      .map-stall-label { fill: #e1e9dc; font-family: sans-serif; font-size: 7px; font-weight: 700; letter-spacing: .08em; }
+      .map-status-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 6px 0; color: var(--muted); font-size: 11px; }
+      .map-status-row strong { color: var(--green); font-size: 13px; }
       .nav {
         position: fixed;
         z-index: 5;
@@ -202,6 +248,17 @@
         transition: opacity 180ms ease, transform 180ms ease;
       }
       .notice.is-visible { transform: translateY(0); opacity: 1; }
+      .vendor-list { display: grid; gap: 12px; }
+      .vendor-card { padding: 18px; }
+      .vendor-card .section-heading { align-items: center; }
+      .vendor-card h3 { margin: 0; font-size: 15px; }
+      .menu-list { display: grid; gap: 9px; margin: 14px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
+      .visitor-lookup { display: grid; gap: 8px; margin-bottom: 12px; color: var(--muted); font-size: 13px; }
+      .visitor-lookup-row { display: flex; gap: 8px; }
+      .visitor-lookup input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+      .visitor-lookup button { padding: 10px 16px; border: 0; border-radius: 10px; background: var(--green); color: #172114; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+      .visitor-lookup button:focus-visible { outline: 3px solid #f3f5ef; outline-offset: 3px; }
+      .visitor-lookup-help { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
 
       @media (min-width: 600px) {
         body { padding: 24px 0; }
@@ -215,6 +272,8 @@
   </head>
   <body>
     <div id="app"></div>
+    <script src="./venue-store.js" defer></script>
+    <script src="./auth-store.js" defer></script>
     <script src="./app.js" defer></script>
   </body>
 </html>
