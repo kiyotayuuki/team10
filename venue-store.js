@@ -1,168 +1,180 @@
-(() => {
-  const storageKey = "passage-venue-data";
-  const legacyStatusKey = "passage-stall-statuses";
-  const stallStatuses = ["open", "preparing", "break", "closed"];
-  const visitorStatuses = ["unverified", "waiting", "entered", "exited"];
-  const crowdStatuses = ["smooth", "moderate", "crowded"];
-  const menuCategories = ["フード", "ドリンク", "グッズ", "その他"];
-  const defaults = {
-    version: 1,
-    crowdStatus: "smooth",
-    crowdUpdatedAt: null,
-    stalls: [
+(function () {
+  const STORAGE_KEY = "passage-venue-data";
+  const defaultData = {
+    venue: {
+      status: "営業中",
+      openTime: "10:00",
+      closeTime: "18:00",
+      crowd: "スムーズ",
+      waitMinutes: 5,
+      crowdUpdatedAt: null
+    },
+    vendors: [
       {
-        id: "seabreeze-kitchen",
-        name: "海風キッチン",
+        id: "vendor-1",
+        name: "GREEN TACOS",
         category: "フード",
-        status: "open",
-        updatedAt: null,
+        status: "営業中",
         menus: [
-          { id: "yakisoba", name: "海風焼きそば", price: 900, category: "フード" },
-          { id: "lemon-soda", name: "自家製レモネード", price: 500, category: "ドリンク" },
-        ],
+          { id: "menu-1", name: "アボカドタコス", price: 800, category: "フード", available: true },
+          { id: "menu-2", name: "自家製レモネード", price: 500, category: "ドリンク", available: true }
+        ]
       },
       {
-        id: "greenroom-coffee",
-        name: "GREENROOM COFFEE",
+        id: "vendor-2",
+        name: "COFFEE STAND",
         category: "ドリンク",
-        status: "open",
-        updatedAt: null,
+        status: "営業中",
         menus: [
-          { id: "cold-brew", name: "水出しコーヒー", price: 600, category: "ドリンク" },
-        ],
+          { id: "menu-3", name: "ハンドドリップコーヒー", price: 600, category: "ドリンク", available: true }
+        ]
       },
       {
-        id: "wave-market",
-        name: "WAVE MARKET",
-        category: "グッズ",
-        status: "break",
-        updatedAt: null,
+        id: "vendor-3",
+        name: "GOOD BAKE",
+        category: "スイーツ",
+        status: "準備中",
         menus: [
-          { id: "festival-towel", name: "フェイスタオル", price: 1800, category: "グッズ" },
-        ],
-      },
+          { id: "menu-4", name: "季節の焼き菓子", price: 450, category: "スイーツ", available: true }
+        ]
+      }
     ],
     visitors: [
-      { id: "visitor-aoi", name: "葵", ticketId: "GR-1001", status: "waiting", updatedAt: null },
-      { id: "visitor-ren", name: "蓮", ticketId: "GR-1002", status: "unverified", updatedAt: null },
-      { id: "visitor-yui", name: "結衣", ticketId: "GR-1003", status: "entered", updatedAt: null },
-    ],
+      { id: "GRF-2026-0001", name: "葵", status: "入場済み" },
+      { id: "GRF-2026-0002", name: "来場者 002", status: "入場前" },
+      { id: "GRF-2026-0003", name: "来場者 003", status: "入場前" }
+    ]
+  };
+  const legacyTicketIds = {
+    "P-2025-001": "GRF-2026-0001",
+    "P-2025-002": "GRF-2026-0002",
+    "P-2025-003": "GRF-2026-0003",
+    "visitor-aoi": "GRF-2026-0001",
+    "visitor-ren": "GRF-2026-0002",
+    "visitor-yui": "GRF-2026-0003"
   };
 
-  function cloneDefaults() {
-    return JSON.parse(JSON.stringify(defaults));
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
   }
 
-  function isRecord(value) {
-    return value !== null && typeof value === "object" && !Array.isArray(value);
+  function normalizeStatus(value, statuses) {
+    return statuses[value] || value;
   }
 
-  function normalizeData(value) {
-    if (!isRecord(value) || !Array.isArray(value.stalls) || !Array.isArray(value.visitors)) {
-      throw new Error("保存された会場データの形式が正しくありません。");
-    }
-
-    return {
-      version: 1,
-      crowdStatus: crowdStatuses.includes(value.crowdStatus) ? value.crowdStatus : "smooth",
-      crowdUpdatedAt: typeof value.crowdUpdatedAt === "string" ? value.crowdUpdatedAt : null,
-      stalls: value.stalls.filter(isRecord).map((stall) => ({
-        id: String(stall.id || ""),
-        name: String(stall.name || ""),
-        category: String(stall.category || "その他"),
-        status: stallStatuses.includes(stall.status) ? stall.status : "preparing",
-        updatedAt: typeof stall.updatedAt === "string" ? stall.updatedAt : null,
-        menus: Array.isArray(stall.menus) ? stall.menus.filter(isRecord).map((menu) => ({
-          id: String(menu.id || ""),
-          name: String(menu.name || ""),
-          price: Number.isFinite(Number(menu.price)) ? Number(menu.price) : 0,
-          category: menuCategories.includes(menu.category) ? menu.category : "その他",
-        })) : [],
-      })),
-      visitors: value.visitors.filter(isRecord).map((visitor) => ({
-        id: String(visitor.id || ""),
-        name: String(visitor.name || ""),
-        ticketId: String(visitor.ticketId || ""),
-        status: visitorStatuses.includes(visitor.status) ? visitor.status : "unverified",
-        updatedAt: typeof visitor.updatedAt === "string" ? visitor.updatedAt : null,
-      })),
-    };
-  }
-
-  function load() {
-    const rawData = window.localStorage.getItem(storageKey);
-    if (rawData !== null) {
-      return normalizeData(JSON.parse(rawData));
-    }
-
-    const data = cloneDefaults();
-    const legacyStatuses = window.localStorage.getItem(legacyStatusKey);
-    if (legacyStatuses !== null) {
-      const parsedStatuses = JSON.parse(legacyStatuses);
-      data.stalls.forEach((stall) => {
-        const saved = parsedStatuses[stall.id];
-        if (saved && stallStatuses.includes(saved.status)) {
-          stall.status = saved.status;
-          stall.updatedAt = typeof saved.updatedAt === "string" ? saved.updatedAt : null;
-        }
+  function readStoredData() {
+    try {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (!saved) return clone(defaultData);
+      const parsed = JSON.parse(saved);
+      const vendors = Array.isArray(parsed.vendors) ? parsed.vendors : clone(defaultData.vendors);
+      const visitors = Array.isArray(parsed.visitors) ? parsed.visitors : clone(defaultData.visitors);
+      const usedVisitorIds = new Set(visitors.map((visitor) => visitor.id));
+      vendors.forEach((vendor) => {
+        vendor.menus = Array.isArray(vendor.menus) ? vendor.menus : [];
+        vendor.status = normalizeStatus(vendor.status, {
+          open: "営業中",
+          preparing: "準備中",
+          closed: "営業終了"
+        });
       });
+      visitors.forEach((visitor) => {
+        const replacementId = Object.prototype.hasOwnProperty.call(legacyTicketIds, visitor.id)
+          ? legacyTicketIds[visitor.id]
+          : null;
+        if (replacementId && !usedVisitorIds.has(replacementId)) {
+          usedVisitorIds.delete(visitor.id);
+          visitor.id = replacementId;
+          usedVisitorIds.add(replacementId);
+        }
+        visitor.status = normalizeStatus(visitor.status, {
+          waiting: "入場前",
+          unverified: "本人確認待ち",
+          entered: "入場済み",
+          checked_in: "入場済み",
+          left: "退場済み"
+        });
+      });
+      const venue = { ...defaultData.venue, ...(parsed.venue || {}) };
+      venue.crowd = normalizeStatus(venue.crowd, {
+        smooth: "スムーズ",
+        moderate: "やや混雑",
+        crowded: "混雑",
+        restricted: "入場制限中"
+      });
+      if (!Number.isFinite(Number(venue.waitMinutes)) || Number(venue.waitMinutes) < 0) {
+        venue.waitMinutes = defaultData.venue.waitMinutes;
+      } else {
+        venue.waitMinutes = Number(venue.waitMinutes);
+      }
+      return {
+        venue,
+        vendors,
+        visitors
+      };
+    } catch (error) {
+      console.error("保存データを読み込めませんでした。初期データを表示します。", error);
+      return clone(defaultData);
     }
-    return data;
   }
 
-  function save(value) {
-    const data = normalizeData(value);
-    window.localStorage.setItem(storageKey, JSON.stringify(data));
-    if (channel) {
-      channel.postMessage(data);
-    }
-    return data;
-  }
-
-  function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, (character) => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    })[character]);
-  }
-
+  let data = readStoredData();
+  const listeners = new Set();
   const channel = "BroadcastChannel" in window
     ? new BroadcastChannel("passage-venue-data")
     : null;
-  const listeners = new Set();
-  const notify = (rawData) => {
+
+  function notify() {
+    const snapshot = clone(data);
+    listeners.forEach((listener) => listener(snapshot));
+  }
+
+  function save() {
     try {
-      const data = normalizeData(typeof rawData === "string" ? JSON.parse(rawData) : rawData);
-      listeners.forEach((listener) => listener(data));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     } catch (error) {
-      console.error("会場データの同期に失敗しました。", error);
+      console.error("データを保存できませんでした。", error);
+      throw error;
     }
-  };
+    if (channel) channel.postMessage(data);
+    notify();
+  }
 
   if (channel) {
-    channel.addEventListener("message", (event) => notify(event.data));
+    channel.addEventListener("message", (event) => {
+      if (!event.data || typeof event.data !== "object") return;
+      data = event.data;
+      notify();
+    });
   }
+
   window.addEventListener("storage", (event) => {
-    if (event.key === storageKey && event.newValue !== null) {
-      notify(event.newValue);
+    if (event.key !== STORAGE_KEY || !event.newValue) return;
+    try {
+      data = JSON.parse(event.newValue);
+      notify();
+    } catch (error) {
+      console.error("別タブからの更新データを読み込めませんでした。", error);
     }
   });
 
   window.PassageStore = {
-    load,
-    save,
-    createDefaults: cloneDefaults,
+    getData() {
+      return clone(data);
+    },
     subscribe(listener) {
       listeners.add(listener);
+      listener(clone(data));
       return () => listeners.delete(listener);
     },
-    escapeHtml,
-    stallStatuses,
-    visitorStatuses,
-    crowdStatuses,
-    menuCategories,
+    update(mutator) {
+      const next = clone(data);
+      mutator(next);
+      data = next;
+      save();
+    },
+    createId(prefix) {
+      return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
   };
 })();

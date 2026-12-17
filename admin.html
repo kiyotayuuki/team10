@@ -4,13 +4,80 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101812" />
-    <meta name="description" content="PASSAGE 模擬店営業状況の管理ページ" />
-    <title>PASSAGE — 営業状況管理</title>
+    <title>PASSAGE — 管理者ページ</title>
     <link rel="stylesheet" href="./admin.css" />
   </head>
-  <body class="admin-page">
-    <div id="admin-app"></div>
-    <script src="./venue-store.js" defer></script>
-    <script src="./admin.js" defer></script>
+  <body>
+    <header class="topbar">
+      <a href="./index.html">← 利用者ページ</a>
+      <h1>PASSAGE <span>管理者</span></h1>
+    </header>
+    <main>
+      <section class="panel">
+        <h2>営業・会場状況</h2>
+        <form id="venue-form" class="form-grid">
+          <label>営業状態
+            <select name="status"><option>営業中</option><option>準備中</option><option>営業終了</option></select>
+          </label>
+          <label>開場時刻 <input name="openTime" type="time" required /></label>
+          <label>閉場時刻 <input name="closeTime" type="time" required /></label>
+          <label>混雑状況
+            <select name="crowd"><option>スムーズ</option><option>やや混雑</option><option>混雑</option><option>入場制限中</option></select>
+          </label>
+          <label>待ち時間目安（分）
+            <input name="waitMinutes" type="number" min="0" max="180" step="1" required />
+          </label>
+          <button type="submit">営業状況を更新</button>
+        </form>
+        <p id="crowd-last-updated" class="hint"></p>
+      </section>
+
+      <section class="panel">
+        <h2>模擬店</h2>
+        <form id="vendor-form" class="form-grid">
+          <input name="id" type="hidden" />
+          <label>店舗名 <input name="name" required maxlength="60" /></label>
+          <label>カテゴリー <input name="category" required maxlength="40" placeholder="フード、ドリンクなど" /></label>
+          <label>営業状態
+            <select name="status"><option>営業中</option><option>準備中</option><option>営業終了</option></select>
+          </label>
+          <div class="form-actions"><button type="submit">店舗を保存</button><button type="button" class="secondary" data-reset="vendor-form">入力をクリア</button></div>
+        </form>
+        <div id="vendor-list" class="record-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2>メニュー・カテゴリー</h2>
+        <form id="menu-form" class="form-grid">
+          <input name="id" type="hidden" />
+          <label>模擬店 <select name="vendorId" required></select></label>
+          <label>メニュー名 <input name="name" required maxlength="60" /></label>
+          <label>カテゴリー <input name="category" required maxlength="40" placeholder="フード、ドリンクなど" /></label>
+          <label>価格（円） <input name="price" type="number" min="0" step="1" required /></label>
+          <label class="checkbox"><input name="available" type="checkbox" checked /> 販売中</label>
+          <div class="form-actions"><button type="submit">メニューを保存</button><button type="button" class="secondary" data-reset="menu-form">入力をクリア</button></div>
+        </form>
+        <p id="menu-empty" class="hint" hidden>先に模擬店を登録してください。</p>
+        <div id="menu-list" class="record-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2>来場者・チケット状態</h2>
+        <p class="hint">チケットIDを登録すると、利用者ページの来場ステータス確認にすぐ反映されます。名前は省略できます。</p>
+        <form id="visitor-form" class="form-grid">
+          <input name="originalId" type="hidden" />
+          <label>チケットID <input name="id" required maxlength="60" /></label>
+          <label>来場者名（任意） <input name="name" maxlength="60" placeholder="未入力の場合はチケットIDで表示" /></label>
+          <label>状態
+            <select name="status"><option>本人確認待ち</option><option selected>入場前</option><option>入場済み</option><option>退場済み</option></select>
+          </label>
+          <div class="form-actions"><button id="visitor-submit-button" type="submit">チケットIDを追加</button><button type="button" class="secondary" data-reset="visitor-form">入力をクリア</button></div>
+        </form>
+        <div id="visitor-list" class="record-list"></div>
+      </section>
+    </main>
+    <p id="admin-notice" class="notice" role="status" aria-live="polite"></p>
+    <script src="./venue-store.js"></script>
+    <script src="./admin.js"></script>
   </body>
 </html>
